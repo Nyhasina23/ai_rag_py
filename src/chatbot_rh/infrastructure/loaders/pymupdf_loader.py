@@ -14,6 +14,7 @@ from chatbot_rh.infrastructure.loaders.page_layout import (
     is_prominent,
     without_running_lines,
 )
+from chatbot_rh.infrastructure.loaders.reading_order import in_reading_order
 
 _MARGIN_RATIO = 0.1
 
@@ -46,7 +47,7 @@ class PyMuPdfLoader:
 def _read_lines(page: Any) -> Iterator[LayoutLine]:
     height = page.rect.height
     content = page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)
-    for block in content["blocks"]:
+    for block in in_reading_order(content["blocks"]):
         for line in block.get("lines", []):
             spans = line["spans"]
             text = " ".join("".join(span["text"] for span in spans).split())

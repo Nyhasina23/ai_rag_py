@@ -90,7 +90,7 @@ chatbot-rh/
 │   └── index/                # base Chroma (générée, non commitée)
 ├── evaluation/
 │   ├── questions.toml        # questions-test et réponses attendues
-│   └── results/              # scores enregistrés (baseline.json)
+│   └── results/              # scores enregistrés
 ├── src/chatbot_rh/
 │   ├── domain/
 │   │   ├── models.py         # Page, Chunk, Citation, Answer, RetrievedChunk…
@@ -129,7 +129,7 @@ garde-fous et agent → `application/` (+ ports si besoin) ; cache, sessions, re
 
 1. RAG minimal (terminé)
 2. Découpage par article (nouvelle Strategy de chunking) + citations + refus poli (terminé)
-3. Jeu de questions-test et score de départ (terminé) : `uv run evaluate`, référence dans `evaluation/results/baseline.json`
+3. Jeu de questions-test et score de départ (terminé) : `uv run evaluate`, référence pour l'étape 4 dans `evaluation/results/before-hybrid-search.json`
 4. **Recherche hybride** (BM25 + vecteurs, RRF) + reranking ← ÉTAPE EN COURS
 5. API FastAPI, utilisateurs, droits d'accès (filtre de métadonnées), interface Streamlit
 6. Agent avec outils typés + mémoire de session

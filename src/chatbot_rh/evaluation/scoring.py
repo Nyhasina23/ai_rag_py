@@ -18,10 +18,11 @@ def is_expected_place(question: Question, source: str, page: int, section: str |
 
 
 def expected_rank(question: Question, passages: Sequence[RetrievedChunk]) -> int | None:
-    """Rank, from 1, of the first passage taken from an expected place."""
+    """Rank, from 1, of the first passage holding the quote that justifies the answer.
+    Another part of the right article would not help the LLM."""
     for rank, passage in enumerate(passages, start=1):
-        chunk = passage.chunk
-        if is_expected_place(question, chunk.source, chunk.page, chunk.section):
+        same_source = passage.chunk.source == question.source
+        if same_source and question.quote in " ".join(passage.chunk.text.split()):
             return rank
     return None
 

@@ -16,6 +16,7 @@ _FAILURES = {
     "citation": "mauvaise source citée",
     "wrong_refusal": "refus à tort",
     "missing_refusal": "refus attendu",
+    "language": "mauvaise langue",
     "error": "appel au LLM en échec",
 }
 
@@ -56,6 +57,7 @@ def _format(results: Sequence[QuestionResult], top_k: int, retrieval_only: bool)
             f"Réponse   : {_percent(summary.answer)}",
             f"Citation  : {_percent(summary.citation)}",
             f"Refus     : {_percent(summary.refusal)} des questions hors document",
+            f"Langue    : {_percent(summary.language)}",
             f"Refus à tort : {summary.wrong_refusals.passed}/{summary.wrong_refusals.total}",
         ]
     if summary.errors:

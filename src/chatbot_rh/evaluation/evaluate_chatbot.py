@@ -8,6 +8,7 @@ from chatbot_rh.application.answer_question import AnswerQuestion
 from chatbot_rh.application.retrieve_passages import RetrievePassages
 from chatbot_rh.domain.errors import LLMError
 from chatbot_rh.domain.models import Answer
+from chatbot_rh.evaluation.language import detect_language
 from chatbot_rh.evaluation.questions import Question
 from chatbot_rh.evaluation.report import AnswerCheck, QuestionResult
 from chatbot_rh.evaluation.scoring import contains_facts, expected_rank, is_expected_place
@@ -60,4 +61,5 @@ def _check(question: Question, answer: Answer) -> AnswerCheck:
             is_expected_place(question, c.source, c.page, c.section) for c in answer.citations
         ),
         is_refusal=answer.is_refusal,
+        is_same_language=detect_language(answer.text) == detect_language(question.question),
     )

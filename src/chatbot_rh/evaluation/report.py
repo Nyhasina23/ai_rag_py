@@ -13,6 +13,7 @@ class AnswerCheck:
     has_facts: bool
     has_expected_citation: bool
     is_refusal: bool
+    is_same_language: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,6 +34,8 @@ class QuestionResult:
             failures.append("retrieval")
         if self.answer:
             failures += self._answer_failures(self.answer)
+            if not self.answer.is_same_language:
+                failures.append("language")
         return tuple(failures)
 
     def _answer_failures(self, answer: AnswerCheck) -> list[str]:
@@ -60,6 +63,7 @@ class Summary:
     citation: Rate
     refusal: Rate
     wrong_refusals: Rate
+    language: Rate
     errors: int
 
 
@@ -76,6 +80,7 @@ def summarize(results: Iterable[QuestionResult]) -> Summary:
         citation=_rate(a.has_expected_citation for a in answered),
         refusal=_rate(a.is_refusal for a in refusals),
         wrong_refusals=_rate(a.is_refusal for a in answered),
+        language=_rate(r.answer.is_same_language for r in results if r.answer),
         errors=sum(r.error is not None for r in results),
     )
 

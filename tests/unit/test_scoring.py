@@ -46,12 +46,13 @@ def test_page_alone_is_enough_without_numbered_articles() -> None:
     assert not is_expected_place(question, "b.pdf", 2, None)
 
 
-def test_expected_rank_starts_at_one() -> None:
-    wrong = RetrievedChunk(Chunk("1", "a.pdf", 9, "t", "Article 1 : A"), 0.9)
-    right = RetrievedChunk(Chunk("2", "a.pdf", 2, "t", "Article 1 : A"), 0.8)
+def test_expected_rank_requires_the_exact_passage() -> None:
+    other_part = RetrievedChunk(Chunk("1", "a.pdf", 2, "other", "Article 1 : A"), 0.9)
+    other_source = RetrievedChunk(Chunk("2", "b.pdf", 2, "x", "Article 1 : A"), 0.9)
+    right = RetrievedChunk(Chunk("3", "a.pdf", 2, "the\nx", "Article 1 : A"), 0.8)
 
-    assert expected_rank(_question(), [wrong, right]) == 2
-    assert expected_rank(_question(), [wrong]) is None
+    assert expected_rank(_question(), [other_part, other_source, right]) == 3
+    assert expected_rank(_question(), [other_part, other_source]) is None
 
 
 @pytest.mark.parametrize(

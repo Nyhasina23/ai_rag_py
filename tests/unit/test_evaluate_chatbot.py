@@ -16,13 +16,13 @@ from tests.fakes import FakeEmbedder, FakeLLM, InMemoryVectorStore
 LEAVE = Question(
     id="leave",
     kind="direct",
-    question="How many days?",
+    question="How many days do we have?",
     source="a.pdf",
     locations=(Location(page=2, section="Article 1"),),
     facts=(("25",),),
     quote="25 days",
 )
-OFF_TOPIC = Question(id="off", kind="no_answer", question="Capital of Japan?")
+OFF_TOPIC = Question(id="off", kind="no_answer", question="What is the capital of Japan?")
 
 
 class FailingLLM:
@@ -30,24 +30,32 @@ class FailingLLM:
         raise LLMError(f"quota ({len(prompt.user)})")
 
 
-def _evaluate(llm: LLMClient | None, *questions: Question, page: int = 2) -> list[QuestionResult]:
-    chunk = Chunk("1", "a.pdf", page, "25 days", "Article 1 : Leave")
+def _evaluate(
+    llm: LLMClient | None, *questions: Question, text: str = "25 days"
+) -> list[QuestionResult]:
+    chunk = Chunk("1", "a.pdf", 2, text, "Article 1 : Leave")
     store = InMemoryVectorStore([RetrievedChunk(chunk, 0.9)])
     retrieve = RetrievePassages(FakeEmbedder(), store, top_k=4)
     builder = PromptBuilder("system", "$context $question")
-    answer = AnswerQuestion(retrieve, llm, builder, "none") if llm else None
+    answer = AnswerQuestion(retrieve, llm, builder, "I do not have the answer.") if llm else None
     return EvaluateChatbot(retrieve, answer, 0.0, sleep=lambda _: None).execute(questions)
 
 
 def test_good_answer_with_expected_source_has_no_failure() -> None:
-    assert _evaluate(FakeLLM("25 days [1]."), LEAVE)[0].failures == ()
+    assert _evaluate(FakeLLM("You have 25 days [1]."), LEAVE)[0].failures == ()
 
 
 def test_reports_each_kind_of_failure() -> None:
-    assert _evaluate(FakeLLM("30 days."), LEAVE)[0].failures == ("answer", "citation")
+    assert _evaluate(FakeLLM("You have 30 days."), LEAVE)[0].failures == ("answer", "citation")
     assert _evaluate(FakeLLM("NO_ANSWER"), LEAVE)[0].failures == ("wrong_refusal",)
-    assert _evaluate(FakeLLM("Tokyo [1]."), OFF_TOPIC)[0].failures == ("missing_refusal",)
-    assert _evaluate(None, LEAVE, page=9)[0].failures == ("retrieval",)
+    assert _evaluate(FakeLLM("It is Tokyo [1]."), OFF_TOPIC)[0].failures == ("missing_refusal",)
+    assert _evaluate(None, LEAVE, text="other")[0].failures == ("retrieval",)
+
+
+def test_reports_an_answer_in_the_wrong_language() -> None:
+    llm = FakeLLM("Vous avez 25 jours de congés dans l'année [1].")
+
+    assert _evaluate(llm, LEAVE)[0].failures == ("language",)
 
 
 def test_failed_llm_calls_are_reported_but_not_scored() -> None:

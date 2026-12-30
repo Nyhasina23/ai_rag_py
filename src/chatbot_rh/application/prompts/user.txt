@@ -3,3 +3,6 @@ Context:
 $context
 
 Question: $question
+
+Write your whole reply in the language of the question above, not in the language of the passages.
+This also applies to the message that follows NO_ANSWER.

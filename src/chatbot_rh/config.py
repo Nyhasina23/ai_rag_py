@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     index_dir: Path = Path("data/index")
     collection_name: str = "company_policies"
 
+    evaluation_dir: Path = Path("evaluation")
+    evaluation_delay_seconds: float = Field(default=3.0, ge=0.0)
+
     @model_validator(mode="after")
     def _overlap_smaller_than_chunk(self) -> Self:
         if self.chunk_overlap >= self.chunk_size:

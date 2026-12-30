@@ -20,3 +20,7 @@ class VectorStoreError(ChatbotError):
 
 class LLMError(ChatbotError):
     pass
+
+
+class EvaluationError(ChatbotError):
+    pass

@@ -47,6 +47,7 @@ class Citation:
 class Answer:
     text: str
     citations: tuple[Citation, ...]
+    is_refusal: bool = False
 
 
 @dataclass(frozen=True, slots=True)

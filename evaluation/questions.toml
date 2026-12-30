@@ -1,0 +1,283 @@
+# Questions-test du chatbot. Chaque réponse attendue est justifiée par `quote`, extrait exact du PDF.
+#
+# kind      : direct (mots du document), reworded (autres mots), cross_language (question dans
+#             l'autre langue), no_answer (absent des documents : un refus est attendu)
+# locations : endroits qui donnent la réponse ; un seul suffit. Pas de section si le document
+#             n'a pas d'articles numérotés.
+# facts     : éléments que la réponse doit contenir ; une variante suffit dans chaque groupe.
+#             Mots entiers ; « refus* » accepte toutes les terminaisons.
+
+[[questions]]
+id = "acme-gift-over-250"
+kind = "cross_language"
+question = "Que dois-je faire si un fournisseur d'Acme m'offre un cadeau de 400 dollars ?"
+source = "company_policies_sample.pdf"
+locations = [{ page = 4, section = "4.2" }]
+answer = "Refuser poliment ou rendre le cadeau ; si le refus risque d'offenser, l'accepter au nom d'Acme et transmettre à Ethics & Compliance."
+facts = [["refus*", "déclin*", "rendre", "retourn*", "renvoy*"]]
+quote = "Politely decline or return."
+
+[[questions]]
+id = "acme-conflict-deadline"
+kind = "direct"
+question = "How long do Acme employees have to disclose a conflict of interest?"
+source = "company_policies_sample.pdf"
+locations = [{ page = 3, section = "3.2" }]
+answer = "Ten (10) business days after becoming aware of it."
+facts = [["10", "ten"]]
+quote = "within ten (10) business days of becoming aware of it"
+
+[[questions]]
+id = "acme-lost-laptop"
+kind = "cross_language"
+question = "J'ai perdu mon ordinateur portable Acme, sous combien de temps dois-je le signaler ?"
+source = "company_policies_sample.pdf"
+locations = [{ page = 7, section = "10.1" }]
+answer = "Immédiatement, et au plus tard 4 heures après la découverte."
+facts = [["4", "quatre"]]
+quote = "no later than four (4) hours after discovery"
+
+[[questions]]
+id = "acme-privacy-incident"
+kind = "direct"
+question = "Within how many hours must a suspected privacy incident be reported at Acme?"
+source = "company_policies_sample.pdf"
+locations = [{ page = 6, section = "9" }]
+answer = "Within 24 hours, to privacy@acme.example."
+facts = [["24"]]
+quote = "Report suspected privacy incidents to privacy@acme.example within 24 hours."
+
+[[questions]]
+id = "acme-expense-report"
+kind = "cross_language"
+question = "Quel est le délai pour envoyer une note de frais chez Acme ?"
+source = "company_policies_sample.pdf"
+locations = [{ page = 7, section = "13" }]
+answer = "30 jours, avec les reçus originaux au-delà de 25 dollars."
+facts = [["30", "trente"]]
+quote = "Submit expense reports within 30 days, with original receipts for items over $25."
+
+[[questions]]
+id = "acme-bereavement"
+kind = "reworded"
+question = "My father passed away. How much paid time off can I take at Acme?"
+source = "company_policies_sample.pdf"
+locations = [{ page = 8, section = "14" }]
+answer = "Up to five (5) paid days of bereavement leave."
+facts = [["5", "five"]]
+quote = "Bereavement Leave: Up to five (5) paid days for immediate family."
+
+[[questions]]
+id = "acme-chatgpt"
+kind = "reworded"
+question = "Can I paste customer data into a public chatbot when working at Acme?"
+source = "company_policies_sample.pdf"
+locations = [{ page = 9, section = "19" }]
+answer = "No: customer data must not be submitted into non-approved AI services."
+facts = [["not", "no", "never", "cannot"], ["approved", "unapproved"]]
+quote = "Do not submit confidential, personal, customer, or regulated data into non-approved AI services."
+
+[[questions]]
+id = "acme-ethics-phone"
+kind = "cross_language"
+question = "Quel est le numéro de téléphone de la ligne éthique d'Acme ?"
+source = "company_policies_sample.pdf"
+locations = [{ page = 9, section = "21" }]
+answer = "+1 (800) 555-0199."
+facts = [["555-0199"]]
+quote = "Phone: +1 (800) 555-0199"
+
+[[questions]]
+id = "acme-business-meal"
+kind = "direct"
+question = "What is the per-person limit for business meals at Acme?"
+source = "company_policies_sample.pdf"
+locations = [{ page = 4, section = "4.2" }]
+answer = "$125 per person, if the host is present and the meal has a clear business purpose."
+facts = [["125"]]
+quote = "Up to $125 per person"
+
+[[questions]]
+id = "puisaye-annual-leave"
+kind = "direct"
+question = "Combien de jours de congés annuels a un agent à temps complet de la communauté de communes ?"
+source = "reglement_interieur_puisaye_forterre_2024.pdf"
+locations = [{ page = 14, section = "Article 15" }, { page = 17, section = "Article 18" }]
+answer = "25 jours, soit cinq fois les obligations hebdomadaires de service."
+facts = [["25"]]
+quote = "soit 25 jours pour un temps complet"
+
+[[questions]]
+id = "puisaye-leave-carry-over"
+kind = "reworded"
+question = "Il me reste des vacances non prises en fin d'année, jusqu'à quand puis-je les poser ?"
+source = "reglement_interieur_puisaye_forterre_2024.pdf"
+locations = [{ page = 14, section = "Article 15" }]
+answer = "5 jours au maximum sont reportés, à poser au plus tard le 31 mars de l'année suivante."
+facts = [["31 mars"], ["5", "cinq"]]
+quote = "Ces jours reportés devront être posés au plus tard le 31 mars de l’année n+1."
+
+[[questions]]
+id = "puisaye-sick-note"
+kind = "reworded"
+question = "Je suis malade, dans quel délai dois-je envoyer mon arrêt de travail aux RH ?"
+source = "reglement_interieur_puisaye_forterre_2024.pdf"
+locations = [{ page = 16, section = "Article 17" }, { page = 17, section = "Article 18" }]
+answer = "Dans les 48 heures suivant le début du congé."
+facts = [["48", "quarante-huit"]]
+quote = "un certificat médical dans les quarante-huit heures suivant le début du congé"
+
+[[questions]]
+id = "puisaye-telework-wednesday"
+kind = "direct"
+question = "Le télétravail est-il autorisé le mercredi ?"
+source = "reglement_interieur_puisaye_forterre_2024.pdf"
+locations = [{ page = 13, section = "Article 13" }, { page = 17, section = "Article 18" }]
+answer = "Non, aucun jour de télétravail n'est autorisé les mercredis."
+facts = [["non", "aucun", "pas"]]
+quote = "aucun jour de télétravail ne sera autorisé les mercredis"
+
+[[questions]]
+id = "puisaye-max-daily-hours"
+kind = "direct"
+question = "Quelle est la durée quotidienne maximale de travail des agents ?"
+source = "reglement_interieur_puisaye_forterre_2024.pdf"
+locations = [{ page = 6, section = "Article 3" }]
+answer = "10 heures."
+facts = [["10", "dix"]]
+quote = "La durée quotidienne du travail ne peut excéder 10 heures"
+
+[[questions]]
+id = "puisaye-service-car-weekend"
+kind = "reworded"
+question = "Puis-je garder la voiture de service chez moi le week-end ?"
+source = "reglement_interieur_puisaye_forterre_2024.pdf"
+locations = [{ page = 25, section = "Article 31" }]
+answer = "Non, le remisage à domicile est interdit les week-ends, les jours fériés et pendant les congés."
+facts = [["non", "aucun", "interdit*", "pas"]]
+quote = "Le véhicule ne pourra en aucun cas être remisé à domicile pendant les week-ends"
+
+[[questions]]
+id = "puisaye-alcohol-test"
+kind = "direct"
+question = "L'autorité territoriale peut-elle faire passer un alcootest à un agent ?"
+source = "reglement_interieur_puisaye_forterre_2024.pdf"
+locations = [{ page = 28, section = "Article 38" }]
+answer = "Non ; elle identifie les signes de troubles du comportement et retire l'agent de son poste."
+facts = [["non", "ne peut"]]
+quote = "L’autorité territoriale ne peut procéder à un contrôle d’alcoolémie."
+
+[[questions]]
+id = "puisaye-contract-sanction"
+kind = "direct"
+question = "Quelle est la durée maximale d'exclusion temporaire pour un agent contractuel en CDD ?"
+source = "reglement_interieur_puisaye_forterre_2024.pdf"
+locations = [{ page = 41, section = "Article 65" }]
+answer = "Six mois (un an pour un agent recruté à durée indéterminée)."
+facts = [["6 mois", "six mois"]]
+quote = "pour une durée maximale de six mois si l’agent est recruté à durée déterminée"
+
+[[questions]]
+id = "puisaye-medical-visit"
+kind = "cross_language"
+question = "How often do local government staff have to attend periodic medical check-ups?"
+source = "reglement_interieur_puisaye_forterre_2024.pdf"
+locations = [{ page = 27, section = "Article 34" }]
+answer = "Every five years (3 years for disabled workers, 2 years for reinforced monitoring)."
+facts = [["5", "five"]]
+quote = "visites médicales périodiques organisées tous les cinq ans"
+
+[[questions]]
+id = "puisaye-effective-date"
+kind = "direct"
+question = "Quand le règlement intérieur de Puisaye-Forterre est-il entré en vigueur ?"
+source = "reglement_interieur_puisaye_forterre_2024.pdf"
+locations = [{ page = 42, section = "Article 67" }]
+answer = "Le 1er novembre 2024."
+facts = [["novembre 2024"]]
+quote = "Ce règlement intérieur entre en vigueur le 1er novembre 2024."
+
+[[questions]]
+id = "edf-alert-receipt"
+kind = "direct"
+question = "Sous quel délai reçoit-on un accusé de réception après une alerte éthique chez EDF ?"
+source = "edfgroup_ethique-et-conformite_code-conduite_2023_vf.pdf"
+locations = [{ page = 8 }]
+answer = "7 jours."
+facts = [["7", "sept"]]
+quote = "l’alerteur reçoit un accusé de réception dans un délai de 7 jours"
+
+[[questions]]
+id = "edf-alert-duty"
+kind = "reworded"
+question = "Suis-je obligé de signaler un manquement avec le dispositif d'alerte d'EDF ?"
+source = "edfgroup_ethique-et-conformite_code-conduite_2023_vf.pdf"
+locations = [{ page = 7 }]
+answer = "Non, faire une alerte est un droit, pas une obligation."
+facts = [["non", "pas une obligation", "pas oblig*"], ["droit"]]
+quote = "Faire une alerte n’est pas une obligation et est constitutif d’un droit."
+
+[[questions]]
+id = "edf-cash-limit"
+kind = "direct"
+question = "Quel est le montant maximal d'un paiement en espèces dans le cadre professionnel chez EDF ?"
+source = "edfgroup_ethique-et-conformite_code-conduite_2023_vf.pdf"
+locations = [{ page = 35 }]
+answer = "1 000 euros."
+facts = [["1 000", "1000"]]
+quote = "ne peuvent pas dépasser 1 000 euros"
+
+[[questions]]
+id = "edf-competition-fine"
+kind = "reworded"
+question = "Que risque financièrement le groupe EDF s'il ne respecte pas les règles de concurrence ?"
+source = "edfgroup_ethique-et-conformite_code-conduite_2023_vf.pdf"
+locations = [{ page = 37 }]
+answer = "Une amende pouvant atteindre 10 % du chiffre d'affaires mondial du Groupe, plus des dommages et intérêts."
+facts = [["10"]]
+quote = "amende pouvant atteindre 10 % du chiffre d’affaires mondial du Groupe"
+
+[[questions]]
+id = "edf-investigation-time"
+kind = "cross_language"
+question = "How long does the EDF investigator have to inform a whistleblower of the measures taken?"
+source = "edfgroup_ethique-et-conformite_code-conduite_2023_vf.pdf"
+locations = [{ page = 8 }]
+answer = "A maximum of three months."
+facts = [["3 months", "three months", "three (3) months"]]
+quote = "Il dispose d’un délai maximum de trois mois"
+
+[[questions]]
+id = "edf-facilitation"
+kind = "reworded"
+question = "Puis-je verser une petite somme à un douanier pour accélérer un passage en douane chez EDF ?"
+source = "edfgroup_ethique-et-conformite_code-conduite_2023_vf.pdf"
+locations = [{ page = 11 }]
+answer = "Non, les paiements de facilitation sont interdits."
+facts = [["non", "interdit*"], ["facilitation"]]
+quote = "Réaliser un paiement de facilitation"
+
+[[questions]]
+id = "none-geography"
+kind = "no_answer"
+question = "Quelle est la capitale du Japon ?"
+
+[[questions]]
+id = "none-acme-remote-days"
+kind = "no_answer"
+question = "How many days per week can Acme employees work from home?"
+
+[[questions]]
+id = "none-puisaye-meal-voucher"
+kind = "no_answer"
+question = "Quelle est la valeur des tickets restaurant à la communauté de communes ?"
+
+[[questions]]
+id = "none-edf-bonus"
+kind = "no_answer"
+question = "Quel est le montant de la prime annuelle des salariés d'EDF ?"
+
+[[questions]]
+id = "none-acme-dress-code"
+kind = "no_answer"
+question = "What is the dress code at Acme's offices?"

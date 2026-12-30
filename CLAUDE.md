@@ -88,6 +88,9 @@ chatbot-rh/
 ├── data/
 │   ├── sources/              # PDF publics
 │   └── index/                # base Chroma (générée, non commitée)
+├── evaluation/
+│   ├── questions.toml        # questions-test et réponses attendues
+│   └── results/              # scores enregistrés (baseline.json)
 ├── src/chatbot_rh/
 │   ├── domain/
 │   │   ├── models.py         # Page, Chunk, Citation, Answer, RetrievedChunk…
@@ -96,6 +99,7 @@ chatbot-rh/
 │   ├── application/
 │   │   ├── ingest_documents.py   # use case : charger → découper → vectoriser → indexer
 │   │   ├── answer_question.py    # use case : chercher → construire le prompt → générer → citer
+│   │   ├── retrieve_passages.py  # use case : trouver les passages (mesurable sans LLM)
 │   │   ├── prompt_builder.py
 │   │   ├── reply_parser.py       # réponse brute du LLM → Answer (citations vérifiées, refus)
 │   │   └── prompts/              # gabarits .txt
@@ -105,8 +109,9 @@ chatbot-rh/
 │   │   ├── embeddings/sentence_transformer_embedder.py
 │   │   ├── vector_stores/chroma_store.py
 │   │   └── llm/openai_compatible_client.py
+│   ├── evaluation/           # questions-test, règles de notation, rapport
 │   ├── interfaces/
-│   │   └── cli/              # ingest.py, ask.py
+│   │   └── cli/              # ingest.py, ask.py, evaluate.py
 │   ├── config.py             # Settings (pydantic-settings)
 │   └── bootstrap.py          # composition root : Settings → adapters → use cases
 └── tests/
@@ -124,8 +129,8 @@ garde-fous et agent → `application/` (+ ports si besoin) ; cache, sessions, re
 
 1. RAG minimal (terminé)
 2. Découpage par article (nouvelle Strategy de chunking) + citations + refus poli (terminé)
-3. **Jeu de questions-test et score de départ** ← ÉTAPE EN COURS
-4. Recherche hybride (BM25 + vecteurs, RRF) + reranking
+3. Jeu de questions-test et score de départ (terminé) : `uv run evaluate`, référence dans `evaluation/results/baseline.json`
+4. **Recherche hybride** (BM25 + vecteurs, RRF) + reranking ← ÉTAPE EN COURS
 5. API FastAPI, utilisateurs, droits d'accès (filtre de métadonnées), interface Streamlit
 6. Agent avec outils typés + mémoire de session
 7. Garde-fous d'entrée et de sortie, escalade RH

@@ -1,5 +1,6 @@
 from chatbot_rh.application.answer_question import AnswerQuestion
 from chatbot_rh.application.prompt_builder import PromptBuilder
+from chatbot_rh.application.retrieve_passages import RetrievePassages
 from chatbot_rh.domain.models import Chunk, Citation, RetrievedChunk
 from tests.fakes import FakeEmbedder, FakeLLM, InMemoryVectorStore
 
@@ -12,7 +13,7 @@ def _passage(page: int, text: str = "Employees get 20 days of leave.") -> Retrie
 
 def _use_case(store: InMemoryVectorStore, llm: FakeLLM, top_k: int = 3) -> AnswerQuestion:
     builder = PromptBuilder("Answer from the context only.", "$context\nQ: $question")
-    return AnswerQuestion(FakeEmbedder(), store, llm, builder, top_k, NO_ANSWER)
+    return AnswerQuestion(RetrievePassages(FakeEmbedder(), store, top_k), llm, builder, NO_ANSWER)
 
 
 def test_answers_from_retrieved_passages_and_cites_only_the_ones_used() -> None:
@@ -32,6 +33,7 @@ def test_refusal_is_polite_and_has_no_citation() -> None:
 
     answer = _use_case(InMemoryVectorStore([_passage(1)]), llm).execute("question")
 
+    assert answer.is_refusal
     assert answer.text == "Désolé, contactez le service RH."
     assert answer.citations == ()
 

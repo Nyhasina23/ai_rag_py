@@ -5,8 +5,10 @@ Adding a provider means writing a new adapter and changing one factory below."""
 from chatbot_rh.application.answer_question import AnswerQuestion
 from chatbot_rh.application.ingest_documents import IngestDocuments
 from chatbot_rh.application.prompt_builder import PromptBuilder, read_prompt
+from chatbot_rh.application.retrieve_passages import RetrievePassages
 from chatbot_rh.config import Settings
 from chatbot_rh.domain.ports import Chunker, DocumentLoader, Embedder, LLMClient, VectorStore
+from chatbot_rh.evaluation.evaluate_chatbot import EvaluateChatbot
 from chatbot_rh.infrastructure.chunking.article_chunker import ArticleChunker
 from chatbot_rh.infrastructure.chunking.fixed_size_chunker import FixedSizeChunker
 from chatbot_rh.infrastructure.chunking.text_windows import TextWindows
@@ -28,12 +30,26 @@ def build_ingest_documents(settings: Settings) -> IngestDocuments:
 
 
 def build_answer_question(settings: Settings) -> AnswerQuestion:
+    return _build_answer_question(settings, _build_retrieve_passages(settings))
+
+
+def build_evaluate_chatbot(settings: Settings, retrieval_only: bool) -> EvaluateChatbot:
+    retrieve = _build_retrieve_passages(settings)
+    answer = None if retrieval_only else _build_answer_question(settings, retrieve)
+    return EvaluateChatbot(retrieve, answer, settings.evaluation_delay_seconds)
+
+
+def _build_retrieve_passages(settings: Settings) -> RetrievePassages:
+    return RetrievePassages(
+        _build_embedder(settings), _build_vector_store(settings), settings.top_k
+    )
+
+
+def _build_answer_question(settings: Settings, retrieve: RetrievePassages) -> AnswerQuestion:
     return AnswerQuestion(
-        embedder=_build_embedder(settings),
-        store=_build_vector_store(settings),
+        retrieve=retrieve,
         llm=_build_llm(settings),
         prompt_builder=PromptBuilder.from_package(),
-        top_k=settings.top_k,
         no_answer_text=read_prompt("no_answer.txt"),
     )
 

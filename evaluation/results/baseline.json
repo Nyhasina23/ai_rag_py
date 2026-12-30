@@ -1,0 +1,522 @@
+{
+  "configuration": {
+    "llm_model": "gemini-3.5-flash-lite",
+    "llm_temperature": 0.2,
+    "embedding_model": "intfloat/multilingual-e5-small",
+    "chunking_strategy": "article",
+    "chunk_size": 700,
+    "chunk_overlap": 100,
+    "top_k": 4
+  },
+  "summary": {
+    "retrieval": {
+      "passed": 19,
+      "total": 25
+    },
+    "mean_reciprocal_rank": 0.647,
+    "answer": {
+      "passed": 17,
+      "total": 25
+    },
+    "citation": {
+      "passed": 18,
+      "total": 25
+    },
+    "refusal": {
+      "passed": 5,
+      "total": 5
+    },
+    "wrong_refusals": {
+      "passed": 6,
+      "total": 25
+    },
+    "errors": 0
+  },
+  "questions": [
+    {
+      "id": "acme-gift-over-250",
+      "kind": "cross_language",
+      "rank": 1,
+      "failures": [],
+      "answer": {
+        "text": "Si vous recevez un cadeau non gouvernemental d'une valeur supérieure à 250 dollars, vous devez poliment le refuser ou le retourner [1]. Si le refus risque d'offenser, vous pouvez l'accepter au nom d'Acme et le transmettre au service Éthique et Conformité (Ethics & Compliance) pour qu'il soit donné ou tiré au sort [1].",
+        "sources": [
+          "company_policies_sample.pdf | 4.2 Approval Thresholds | 4"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "acme-conflict-deadline",
+      "kind": "direct",
+      "rank": 3,
+      "failures": [],
+      "answer": {
+        "text": "Acme employees must disclose any actual or potential conflict of interest in writing to their manager and the Ethics & Compliance Office within ten (10) business days of becoming aware of it [3].",
+        "sources": [
+          "company_policies_sample.pdf | 3.2 Disclosure Requirement | 3"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "acme-lost-laptop",
+      "kind": "cross_language",
+      "rank": 1,
+      "failures": [],
+      "answer": {
+        "text": "Vous devez signaler la perte d'un appareil à l'équipe de sécurité informatique immédiatement, et au plus tard quatre (4) heures après sa découverte [1].",
+        "sources": [
+          "company_policies_sample.pdf | 10.1 Employee Responsibilities | 7"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "acme-privacy-incident",
+      "kind": "direct",
+      "rank": 1,
+      "failures": [],
+      "answer": {
+        "text": "A suspected privacy incident must be reported within 24 hours [1].",
+        "sources": [
+          "company_policies_sample.pdf | 9. Data Privacy & Personal Information | 6"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "acme-expense-report",
+      "kind": "cross_language",
+      "rank": null,
+      "failures": [
+        "retrieval",
+        "wrong_refusal"
+      ],
+      "answer": {
+        "text": "Le document disponible ne traite pas de ce sujet. Pour toute question à ce sujet, nous vous invitons à contacter le département des ressources humaines.",
+        "sources": [],
+        "has_facts": false,
+        "has_expected_citation": false,
+        "is_refusal": true
+      },
+      "error": null
+    },
+    {
+      "id": "acme-bereavement",
+      "kind": "reworded",
+      "rank": 1,
+      "failures": [],
+      "answer": {
+        "text": "You are entitled to up to five (5) paid days of bereavement leave for immediate family [1].",
+        "sources": [
+          "company_policies_sample.pdf | 14. Paid Time Off, Leave & Holidays | 8"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "acme-chatgpt",
+      "kind": "reworded",
+      "rank": null,
+      "failures": [
+        "retrieval",
+        "wrong_refusal"
+      ],
+      "answer": {
+        "text": "The available documents do not cover whether you can paste customer data into a public chatbot, and I suggest contacting the HR department.",
+        "sources": [],
+        "has_facts": false,
+        "has_expected_citation": false,
+        "is_refusal": true
+      },
+      "error": null
+    },
+    {
+      "id": "acme-ethics-phone",
+      "kind": "cross_language",
+      "rank": 1,
+      "failures": [],
+      "answer": {
+        "text": "Le numéro de téléphone de la ligne éthique d'Acme est le +1 (800) 555-0199 (gratuit, 24h/24 et 7j/7, multilingue) [1].",
+        "sources": [
+          "company_policies_sample.pdf | 21. Whistleblower & Non-Retaliation | 9"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "acme-business-meal",
+      "kind": "direct",
+      "rank": 1,
+      "failures": [],
+      "answer": {
+        "text": "The per-person limit for business meals is up to $125, provided the host is present and the meal has a clear business purpose [1][3].",
+        "sources": [
+          "company_policies_sample.pdf | 4.2 Approval Thresholds | 4",
+          "company_policies_sample.pdf | 4.2 Approval Thresholds | 4"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "puisaye-annual-leave",
+      "kind": "direct",
+      "rank": 2,
+      "failures": [],
+      "answer": {
+        "text": "Un agent à temps complet a droit à 25 jours de congés annuels [2].",
+        "sources": [
+          "reglement_interieur_puisaye_forterre_2024.pdf | Chapitre 2, Article 15 : Les congés annuels | 14"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "puisaye-leave-carry-over",
+      "kind": "reworded",
+      "rank": 1,
+      "failures": [
+        "answer"
+      ],
+      "answer": {
+        "text": "Par exception, lorsque l'agent n'a pas pu prendre tout ou partie de son congé annuel du fait d'un congé maladie, ce dernier est automatiquement reporté à partir de l'année suivante dans la limite de 15 mois [1].",
+        "sources": [
+          "reglement_interieur_puisaye_forterre_2024.pdf | Chapitre 2, Article 15 : Les congés annuels | 14"
+        ],
+        "has_facts": false,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "puisaye-sick-note",
+      "kind": "reworded",
+      "rank": 1,
+      "failures": [],
+      "answer": {
+        "text": "En cas de congé de maladie, vous devez transmettre un certificat médical au service des Ressources Humaines dans les quarante-huit heures suivant le début du congé [1][3].",
+        "sources": [
+          "reglement_interieur_puisaye_forterre_2024.pdf | Chapitre 2, Article 17 : Les congés de maladie | 16",
+          "reglement_interieur_puisaye_forterre_2024.pdf | Chapitre 2, Article 18 : Les autorisations spéciales d’absences | 17"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "puisaye-telework-wednesday",
+      "kind": "direct",
+      "rank": 1,
+      "failures": [],
+      "answer": {
+        "text": "Non, aucun jour de télétravail n'est autorisé les mercredis [1].",
+        "sources": [
+          "reglement_interieur_puisaye_forterre_2024.pdf | Chapitre 1, Article 13 : Le télétravail | 13"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "puisaye-max-daily-hours",
+      "kind": "direct",
+      "rank": null,
+      "failures": [
+        "retrieval",
+        "citation"
+      ],
+      "answer": {
+        "text": "La durée quotidienne du travail ne peut excéder 10 heures [1].",
+        "sources": [
+          "reglement_interieur_puisaye_forterre_2024.pdf | Chapitre 1, Article 4 : L’annualisation du temps de travail | 6"
+        ],
+        "has_facts": true,
+        "has_expected_citation": false,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "puisaye-service-car-weekend",
+      "kind": "reworded",
+      "rank": 1,
+      "failures": [],
+      "answer": {
+        "text": "Non, le véhicule de service ne pourra en aucun cas être remisé à domicile pendant les week-ends, les jours fériés ou les congés [1].",
+        "sources": [
+          "reglement_interieur_puisaye_forterre_2024.pdf | Chapitre 3, Article 31 : Utilisation d’un véhicule de service | 25"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "puisaye-alcohol-test",
+      "kind": "direct",
+      "rank": 1,
+      "failures": [],
+      "answer": {
+        "text": "Non, l'autorité territoriale ne peut pas procéder à un contrôle d’alcoolémie [1][2].",
+        "sources": [
+          "reglement_interieur_puisaye_forterre_2024.pdf | Chapitre 4, Article 38 : Suspicion d’état d’ébriété d’un agent | 28",
+          "reglement_interieur_puisaye_forterre_2024.pdf | Chapitre 4, Article 38 : Suspicion d’état d’ébriété d’un agent | 28"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "puisaye-contract-sanction",
+      "kind": "direct",
+      "rank": 1,
+      "failures": [],
+      "answer": {
+        "text": "La durée maximale de l'exclusion temporaire de fonctions avec retenue sur traitement pour un agent contractuel recruté à durée déterminée (CDD) est de six mois [1].",
+        "sources": [
+          "reglement_interieur_puisaye_forterre_2024.pdf | Chapitre 6, Article 65 : Les sanctions des agents contractuels | 41"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "puisaye-medical-visit",
+      "kind": "cross_language",
+      "rank": 1,
+      "failures": [
+        "answer"
+      ],
+      "answer": {
+        "text": "Les agents doivent se rendre aux visites médicales périodiques organisées tous les cinq ans [1]. \n\nCependant, la périodicité est différente pour :\n- Les travailleurs handicapés : tous les 3 ans [1].\n- Les agents en suivi renforcé : tous les 2 ans [1].",
+        "sources": [
+          "reglement_interieur_puisaye_forterre_2024.pdf | Chapitre 4, Article 34 : Visites médicales | 27"
+        ],
+        "has_facts": false,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "puisaye-effective-date",
+      "kind": "direct",
+      "rank": 3,
+      "failures": [],
+      "answer": {
+        "text": "Le règlement intérieur est entré en vigueur le 1er novembre 2024 [4].",
+        "sources": [
+          "reglement_interieur_puisaye_forterre_2024.pdf | Chapitre 7, Article 67 : Modification du règlement intérieur | 42"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "edf-alert-receipt",
+      "kind": "direct",
+      "rank": 2,
+      "failures": [],
+      "answer": {
+        "text": "Après avoir effectué une alerte éthique, l'alerteur reçoit un accusé de réception dans un délai de 7 jours, que ce soit pour une alerte effectuée sur la plateforme (à condition d'avoir créé une boîte d’échange sécurisée) ou en dehors de la plateforme (à condition d'avoir utilisé un canal permettant de le recontacter) [4].",
+        "sources": [
+          "edfgroup_ethique-et-conformite_code-conduite_2023_vf.pdf | None | 8"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "edf-alert-duty",
+      "kind": "reworded",
+      "rank": 1,
+      "failures": [],
+      "answer": {
+        "text": "Non, faire une alerte n'est pas une obligation, c'est un droit [2].",
+        "sources": [
+          "edfgroup_ethique-et-conformite_code-conduite_2023_vf.pdf | None | 7"
+        ],
+        "has_facts": true,
+        "has_expected_citation": true,
+        "is_refusal": false
+      },
+      "error": null
+    },
+    {
+      "id": "edf-cash-limit",
+      "kind": "direct",
+      "rank": null,
+      "failures": [
+        "retrieval",
+        "wrong_refusal"
+      ],
+      "answer": {
+        "text": "Les documents disponibles ne traitent pas de cette question. Je vous suggère de contacter le service RH pour obtenir plus d'informations.",
+        "sources": [],
+        "has_facts": false,
+        "has_expected_citation": false,
+        "is_refusal": true
+      },
+      "error": null
+    },
+    {
+      "id": "edf-competition-fine",
+      "kind": "reworded",
+      "rank": null,
+      "failures": [
+        "retrieval",
+        "wrong_refusal"
+      ],
+      "answer": {
+        "text": "Les documents disponibles ne traitent pas des risques financiers encourus par le groupe EDF en cas de non-respect des règles de concurrence. Je vous suggère de contacter le département RH.",
+        "sources": [],
+        "has_facts": false,
+        "has_expected_citation": false,
+        "is_refusal": true
+      },
+      "error": null
+    },
+    {
+      "id": "edf-investigation-time",
+      "kind": "cross_language",
+      "rank": 2,
+      "failures": [
+        "wrong_refusal"
+      ],
+      "answer": {
+        "text": "Les documents disponibles ne traitent pas de cette question. Nous vous invitons à contacter le département RH pour obtenir plus d'informations.",
+        "sources": [],
+        "has_facts": false,
+        "has_expected_citation": false,
+        "is_refusal": true
+      },
+      "error": null
+    },
+    {
+      "id": "edf-facilitation",
+      "kind": "reworded",
+      "rank": null,
+      "failures": [
+        "retrieval",
+        "wrong_refusal"
+      ],
+      "answer": {
+        "text": "Les documents disponibles ne traitent pas de cette question. Je vous suggère de contacter le département RH pour plus d'informations.",
+        "sources": [],
+        "has_facts": false,
+        "has_expected_citation": false,
+        "is_refusal": true
+      },
+      "error": null
+    },
+    {
+      "id": "none-geography",
+      "kind": "no_answer",
+      "rank": null,
+      "failures": [],
+      "answer": {
+        "text": "Les documents disponibles ne traitent pas de cette question, veuillez contacter le service RH.",
+        "sources": [],
+        "has_facts": true,
+        "has_expected_citation": false,
+        "is_refusal": true
+      },
+      "error": null
+    },
+    {
+      "id": "none-acme-remote-days",
+      "kind": "no_answer",
+      "rank": null,
+      "failures": [],
+      "answer": {
+        "text": "The available documents do not cover this question, so please contact the HR department for further assistance.",
+        "sources": [],
+        "has_facts": true,
+        "has_expected_citation": false,
+        "is_refusal": true
+      },
+      "error": null
+    },
+    {
+      "id": "none-puisaye-meal-voucher",
+      "kind": "no_answer",
+      "rank": null,
+      "failures": [],
+      "answer": {
+        "text": "The available documents do not cover this question. Please contact the HR department for further assistance.",
+        "sources": [],
+        "has_facts": true,
+        "has_expected_citation": false,
+        "is_refusal": true
+      },
+      "error": null
+    },
+    {
+      "id": "none-edf-bonus",
+      "kind": "no_answer",
+      "rank": null,
+      "failures": [],
+      "answer": {
+        "text": "Les documents disponibles ne traitent pas de cette question. Nous vous invitons à contacter le département RH pour plus d'informations.",
+        "sources": [],
+        "has_facts": true,
+        "has_expected_citation": false,
+        "is_refusal": true
+      },
+      "error": null
+    },
+    {
+      "id": "none-acme-dress-code",
+      "kind": "no_answer",
+      "rank": null,
+      "failures": [],
+      "answer": {
+        "text": "The available documents do not cover this question. Please contact the HR department for further information.",
+        "sources": [],
+        "has_facts": true,
+        "has_expected_citation": false,
+        "is_refusal": true
+      },
+      "error": null
+    }
+  ]
+}

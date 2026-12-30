@@ -17,7 +17,7 @@ def parse_reply(reply: str, passages: Sequence[RetrievedChunk], no_answer_text: 
     text = reply.strip()
     if text.startswith(_NO_ANSWER_MARKER):
         refusal = text.removeprefix(_NO_ANSWER_MARKER).lstrip(" :.-\n")
-        return Answer(text=refusal or no_answer_text, citations=())
+        return Answer(text=refusal or no_answer_text, citations=(), is_refusal=True)
 
     citations = _cited_passages(text, passages)
     if not citations:

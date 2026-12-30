@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Protocol
 
-from chatbot_rh.domain.models import Chunk, Page, Prompt, RetrievedChunk
+from chatbot_rh.domain.models import Chunk, DocumentInfo, Page, PageImage, Prompt, RetrievedChunk
 
 
 class DocumentLoader(Protocol):
@@ -38,6 +38,16 @@ class VectorStore(Protocol):
 
     def search(self, query_embedding: Sequence[float], top_k: int) -> list[RetrievedChunk]:
         """Return up to `top_k` chunks, closest first."""
+        ...
+
+
+class DocumentViewer(Protocol):
+    """Shows the original documents, so that readers can check a source."""
+
+    def list_documents(self) -> list[DocumentInfo]: ...
+
+    def render_page(self, source: str, number: int, width: int, highlight: str = "") -> PageImage:
+        """Return the page as an image, with the `highlight` text marked when it is found."""
         ...
 
 

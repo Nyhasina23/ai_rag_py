@@ -7,7 +7,14 @@ from chatbot_rh.application.ingest_documents import IngestDocuments
 from chatbot_rh.application.prompt_builder import PromptBuilder, read_prompt
 from chatbot_rh.application.retrieve_passages import RetrievePassages
 from chatbot_rh.config import Settings
-from chatbot_rh.domain.ports import Chunker, DocumentLoader, Embedder, LLMClient, VectorStore
+from chatbot_rh.domain.ports import (
+    Chunker,
+    DocumentLoader,
+    DocumentViewer,
+    Embedder,
+    LLMClient,
+    VectorStore,
+)
 from chatbot_rh.evaluation.evaluate_chatbot import EvaluateChatbot
 from chatbot_rh.infrastructure.chunking.article_chunker import ArticleChunker
 from chatbot_rh.infrastructure.chunking.fixed_size_chunker import FixedSizeChunker
@@ -18,6 +25,7 @@ from chatbot_rh.infrastructure.embeddings.sentence_transformer_embedder import (
 from chatbot_rh.infrastructure.llm.openai_compatible_client import OpenAICompatibleClient
 from chatbot_rh.infrastructure.loaders.pymupdf_loader import PyMuPdfLoader
 from chatbot_rh.infrastructure.vector_stores.chroma_store import ChromaVectorStore
+from chatbot_rh.infrastructure.viewers.pdf_viewer import PdfViewer
 
 
 def build_ingest_documents(settings: Settings) -> IngestDocuments:
@@ -31,6 +39,10 @@ def build_ingest_documents(settings: Settings) -> IngestDocuments:
 
 def build_answer_question(settings: Settings) -> AnswerQuestion:
     return _build_answer_question(settings, _build_retrieve_passages(settings))
+
+
+def build_document_viewer(settings: Settings) -> DocumentViewer:
+    return PdfViewer(settings.sources_dir)
 
 
 def build_evaluate_chatbot(settings: Settings, retrieval_only: bool) -> EvaluateChatbot:

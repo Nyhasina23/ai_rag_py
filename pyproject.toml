@@ -8,16 +8,19 @@ authors = [
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "chromadb>=1.5.9",
+    "fastapi>=0.170.7",
     "openai>=3.65.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
     "pymupdf>=1.28.2",
     "sentence-transformers>=5,<6",
+    "uvicorn>=0.55.0",
 ]
 
 [project.scripts]
 ingest = "chatbot_rh.interfaces.cli.ingest:main"
 ask = "chatbot_rh.interfaces.cli.ask:main"
+serve = "chatbot_rh.interfaces.cli.serve:main"
 evaluate = "chatbot_rh.interfaces.cli.evaluate:main"
 
 [build-system]

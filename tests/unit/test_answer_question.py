@@ -23,7 +23,9 @@ def test_answers_from_retrieved_passages_and_cites_only_the_ones_used() -> None:
     answer = _use_case(store, llm).execute("How many days of leave?")
 
     assert answer.text == "20 days [1]."
-    assert answer.citations == (Citation(1, "policy.pdf", 3),)
+    assert answer.citations == (
+        Citation(1, "policy.pdf", 3, excerpt="Employees get 20 days of leave."),
+    )
     assert "Employees get 20 days of leave." in llm.prompts[0].user
     assert "How many days of leave?" in llm.prompts[0].user
 

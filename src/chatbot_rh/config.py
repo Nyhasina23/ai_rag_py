@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     index_dir: Path = Path("data/index")
     collection_name: str = "company_policies"
 
+    server_host: str = "127.0.0.1"
+    server_port: int = Field(default=8000, ge=1, le=65535)
+
     evaluation_dir: Path = Path("evaluation")
     evaluation_delay_seconds: float = Field(default=3.0, ge=0.0)
 

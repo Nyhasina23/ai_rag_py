@@ -4,7 +4,7 @@ import logging
 import re
 from collections.abc import Sequence
 
-from chatbot_rh.domain.models import Answer, Citation, RetrievedChunk
+from chatbot_rh.domain.models import Answer, Chunk, Citation, RetrievedChunk
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +28,13 @@ def parse_reply(reply: str, passages: Sequence[RetrievedChunk], no_answer_text: 
 def _cited_passages(text: str, passages: Sequence[RetrievedChunk]) -> tuple[Citation, ...]:
     cited = {int(number) for group in _BRACKETS.findall(text) for number in group.split(",")}
     return tuple(
-        Citation(rank, passage.chunk.source, passage.chunk.page, passage.chunk.section)
+        _to_citation(rank, passage.chunk)
         for rank, passage in enumerate(passages, start=1)
         if rank in cited
     )
+
+
+def _to_citation(number: int, chunk: Chunk) -> Citation:
+    """The article title is already in `section`: the excerpt is what follows it."""
+    excerpt = chunk.text.removeprefix(chunk.section or "").strip()
+    return Citation(number, chunk.source, chunk.page, chunk.section, excerpt)

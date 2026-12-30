@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot RH</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b1230'/%3E%3Crect x='6' y='13' width='20' height='8' fill='%23ffe433'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="talk">
+  <header>
+    <strong class="brand">Chatbot <mark>RH</mark></strong>
+    <button id="reset" class="quiet" type="button" hidden>Effacer la conversation</button>
+  </header>
+
+  <div id="thread" class="thread" aria-live="polite">
+    <section id="welcome" class="welcome">
+      <h1>Posez la question. Vérifiez la <mark>réponse</mark>.</h1>
+      <p>Le chatbot répond à partir de vos documents et surligne, sur la page d’origine, le passage qu’il a utilisé.</p>
+      <ul id="ideas" class="ideas">
+        <li><button type="button">Combien de jours de congés ai-je par an&nbsp;?</button></li>
+        <li><button type="button">Que faire si un fournisseur m’offre un cadeau&nbsp;?</button></li>
+        <li><button type="button">Quelles sanctions risque-t-on en cas de faute&nbsp;?</button></li>
+      </ul>
+    </section>
+  </div>
+
+  <form id="ask" class="ask">
+    <label for="question" class="hidden">Votre question</label>
+    <textarea id="question" rows="1" maxlength="500" placeholder="Votre question…" required></textarea>
+    <button id="send" type="submit">Demander</button>
+    <p>Chaque question est traitée séparément : précisez l’entreprise concernée. En cas de doute, le service RH fait foi.</p>
+  </form>
+</main>
+
+<aside id="desk" class="desk" aria-label="Documents">
+  <section id="library" class="library">
+    <div id="sheets" class="sheets"></div>
+    <p id="library-note" class="note"></p>
+  </section>
+
+  <section id="reader" class="reader" aria-labelledby="reader-title" hidden>
+    <header>
+      <div>
+        <h2 id="reader-title" tabindex="-1"></h2>
+        <p id="reader-source"></p>
+      </div>
+      <button id="reader-close" class="quiet" type="button">Fermer</button>
+    </header>
+    <div id="reader-view" class="view">
+      <img id="reader-page" class="page" alt="" hidden>
+      <p id="reader-error" class="note" hidden>Cette page n’a pas pu être affichée.</p>
+    </div>
+    <nav aria-label="Pages du document">
+      <button id="previous" class="quiet" type="button">Page précédente</button>
+      <span id="position"></span>
+      <button id="next" class="quiet" type="button">Page suivante</button>
+    </nav>
+  </section>
+</aside>
+<script type="module" src="app.js"></script>
+</body>
+</html>

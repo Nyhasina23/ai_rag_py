@@ -35,12 +35,14 @@ class RetrievedChunk:
 
 @dataclass(frozen=True, slots=True)
 class Citation:
-    """`number` is the passage number used in the answer text, e.g. [2]."""
+    """`number` is the passage number used in the answer text, e.g. [2].
+    `excerpt` is the passage itself, so that readers can check the answer."""
 
     number: int
     source: str
     page: int
     section: str | None = None
+    excerpt: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,6 +56,20 @@ class Answer:
 class Prompt:
     system: str
     user: str
+
+
+@dataclass(frozen=True, slots=True)
+class DocumentInfo:
+    name: str
+    pages: int
+
+
+@dataclass(frozen=True, slots=True)
+class PageImage:
+    """`highlight_top` is the height of the marked text, from 0 (top) to 1 (bottom)."""
+
+    png: bytes
+    highlight_top: float | None = None
 
 
 @dataclass(frozen=True, slots=True)

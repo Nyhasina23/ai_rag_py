@@ -16,7 +16,7 @@ Toujours répondre en **français**. Code, noms et docstrings en **anglais**.
      (pas de chromadb, openai, pymupdf… ici).
    - `application/` : les cas d'usage (ingérer des documents, répondre à une question). Ne dépend que de `domain/`.
    - `infrastructure/` : les **adapters** qui implémentent les ports avec une librairie précise.
-   - `interfaces/` : les points d'entrée (CLI aujourd'hui, API FastAPI plus tard). Ils appellent les cas d'usage.
+   - `interfaces/` : les points d'entrée (CLI et API FastAPI). Ils appellent les cas d'usage.
    - `bootstrap.py` : **seul endroit** qui choisit les adapters à partir de la config et les injecte.
 2. **Les dépendances pointent vers l'intérieur** : `interfaces → application → domain ← infrastructure`.
    Le domaine et l'application ne connaissent jamais un fournisseur.
@@ -108,10 +108,12 @@ chatbot-rh/
 │   │   ├── chunking/             # article_chunker.py (défaut), fixed_size_chunker.py (repli)
 │   │   ├── embeddings/sentence_transformer_embedder.py
 │   │   ├── vector_stores/chroma_store.py
+│   │   ├── viewers/pdf_viewer.py # pages du PDF en image, passage surligné
 │   │   └── llm/openai_compatible_client.py
 │   ├── evaluation/           # questions-test, règles de notation, rapport
 │   ├── interfaces/
-│   │   └── cli/              # ingest.py, ask.py, evaluate.py
+│   │   ├── api/              # app.py (FastAPI), schemas.py, static/ (page web)
+│   │   └── cli/              # ingest.py, ask.py, evaluate.py, serve.py
 │   ├── config.py             # Settings (pydantic-settings)
 │   └── bootstrap.py          # composition root : Settings → adapters → use cases
 └── tests/
@@ -131,7 +133,8 @@ garde-fous et agent → `application/` (+ ports si besoin) ; cache, sessions, re
 2. Découpage par article (nouvelle Strategy de chunking) + citations + refus poli (terminé)
 3. Jeu de questions-test et score de départ (terminé) : `uv run evaluate`, référence pour l'étape 4 dans `evaluation/results/before-hybrid-search.json`
 4. **Recherche hybride** (BM25 + vecteurs, RRF) + reranking ← ÉTAPE EN COURS
-5. API FastAPI, utilisateurs, droits d'accès (filtre de métadonnées), interface Streamlit
+5. Utilisateurs et droits d'accès (filtre de métadonnées). L'API FastAPI et l'interface web (`uv run serve`) sont déjà
+   faites, avant l'étape 4 : page HTML/CSS/JS sans framework, à la place de Streamlit
 6. Agent avec outils typés + mémoire de session
 7. Garde-fous d'entrée et de sortie, escalade RH
 8. Cache sémantique, fallback LLM, observabilité, Docker

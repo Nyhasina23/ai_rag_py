@@ -10,6 +10,10 @@ class DocumentLoadError(ChatbotError):
     pass
 
 
+class DocumentNotFoundError(ChatbotError):
+    pass
+
+
 class EmbeddingError(ChatbotError):
     pass
 

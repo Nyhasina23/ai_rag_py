@@ -1,7 +1,7 @@
 """Application settings, read from environment variables and `.env`."""
 
 from pathlib import Path
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import Field, PositiveInt, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     embedding_query_prefix: str = "query: "
     embedding_document_prefix: str = "passage: "
 
+    chunking_strategy: Literal["article", "fixed"] = "article"
     chunk_size: PositiveInt = 700
     chunk_overlap: int = Field(default=100, ge=0)
 

@@ -15,24 +15,25 @@ def _use_case(store: InMemoryVectorStore, llm: FakeLLM, top_k: int = 3) -> Answe
     return AnswerQuestion(FakeEmbedder(), store, llm, builder, top_k, NO_ANSWER)
 
 
-def test_answers_from_retrieved_passages_and_cites_their_pages() -> None:
+def test_answers_from_retrieved_passages_and_cites_only_the_ones_used() -> None:
     store = InMemoryVectorStore([_passage(3), _passage(7, "Sick leave rules.")])
-    llm = FakeLLM("20 days (policy.pdf, page 3).")
+    llm = FakeLLM("20 days [1].")
 
     answer = _use_case(store, llm).execute("How many days of leave?")
 
-    assert answer.text == "20 days (policy.pdf, page 3)."
-    assert answer.citations == (Citation("policy.pdf", 3), Citation("policy.pdf", 7))
+    assert answer.text == "20 days [1]."
+    assert answer.citations == (Citation(1, "policy.pdf", 3),)
     assert "Employees get 20 days of leave." in llm.prompts[0].user
     assert "How many days of leave?" in llm.prompts[0].user
 
 
-def test_citations_are_deduplicated_in_retrieval_order() -> None:
-    store = InMemoryVectorStore([_passage(5, "a"), _passage(2, "b"), _passage(5, "c")])
+def test_refusal_is_polite_and_has_no_citation() -> None:
+    llm = FakeLLM("NO_ANSWER\nDésolé, contactez le service RH.")
 
-    answer = _use_case(store, FakeLLM("ok")).execute("question")
+    answer = _use_case(InMemoryVectorStore([_passage(1)]), llm).execute("question")
 
-    assert answer.citations == (Citation("policy.pdf", 5), Citation("policy.pdf", 2))
+    assert answer.text == "Désolé, contactez le service RH."
+    assert answer.citations == ()
 
 
 def test_searches_with_configured_top_k() -> None:

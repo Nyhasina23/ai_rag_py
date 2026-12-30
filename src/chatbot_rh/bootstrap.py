@@ -7,7 +7,9 @@ from chatbot_rh.application.ingest_documents import IngestDocuments
 from chatbot_rh.application.prompt_builder import PromptBuilder, read_prompt
 from chatbot_rh.config import Settings
 from chatbot_rh.domain.ports import Chunker, DocumentLoader, Embedder, LLMClient, VectorStore
+from chatbot_rh.infrastructure.chunking.article_chunker import ArticleChunker
 from chatbot_rh.infrastructure.chunking.fixed_size_chunker import FixedSizeChunker
+from chatbot_rh.infrastructure.chunking.text_windows import TextWindows
 from chatbot_rh.infrastructure.embeddings.sentence_transformer_embedder import (
     SentenceTransformerEmbedder,
 )
@@ -41,7 +43,11 @@ def _build_loader() -> DocumentLoader:
 
 
 def _build_chunker(settings: Settings) -> Chunker:
-    return FixedSizeChunker(settings.chunk_size, settings.chunk_overlap)
+    windows = TextWindows(settings.chunk_size, settings.chunk_overlap)
+    fixed_size = FixedSizeChunker(windows)
+    if settings.chunking_strategy == "fixed":
+        return fixed_size
+    return ArticleChunker(windows, fallback=fixed_size)
 
 
 def _build_embedder(settings: Settings) -> Embedder:

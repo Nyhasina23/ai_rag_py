@@ -27,6 +27,12 @@ class ChromaVectorStore:
         except (ChromaError, ValueError) as error:
             raise VectorStoreError(f"Cannot open Chroma index in {index_dir}: {error}") from error
 
+    def delete_source(self, source: str) -> None:
+        try:
+            self._collection.delete(where={"source": source})
+        except (ChromaError, ValueError) as error:
+            raise VectorStoreError(f"Cannot remove {source} from the index: {error}") from error
+
     def upsert(self, chunks: Sequence[Chunk], embeddings: Sequence[Sequence[float]]) -> None:
         vectors: list[Sequence[float]] = list(embeddings)
         try:
@@ -34,7 +40,7 @@ class ChromaVectorStore:
                 ids=[chunk.id for chunk in chunks],
                 embeddings=vectors,
                 documents=[chunk.text for chunk in chunks],
-                metadatas=[{"source": chunk.source, "page": chunk.page} for chunk in chunks],
+                metadatas=[_to_metadata(chunk) for chunk in chunks],
             )
         except (ChromaError, ValueError) as error:
             raise VectorStoreError(f"Cannot index chunks: {error}") from error
@@ -50,6 +56,14 @@ class ChromaVectorStore:
         except (ChromaError, ValueError) as error:
             raise VectorStoreError(f"Search failed: {error}") from error
         return _to_retrieved_chunks(result)
+
+
+def _to_metadata(chunk: Chunk) -> Metadata:
+    """Chroma has no null value: the section is left out when unknown."""
+    metadata: dict[str, str | int] = {"source": chunk.source, "page": chunk.page}
+    if chunk.section:
+        metadata["section"] = chunk.section
+    return metadata
 
 
 def _to_retrieved_chunks(result: QueryResult) -> list[RetrievedChunk]:
@@ -72,4 +86,5 @@ def _to_chunk(chunk_id: str, text: str, metadata: Metadata) -> Chunk:
     source, page = metadata.get("source"), metadata.get("page")
     if not isinstance(source, str) or not isinstance(page, int):
         raise VectorStoreError(f"Chunk {chunk_id} has invalid metadata: {metadata}")
-    return Chunk(chunk_id, source, page, text)
+    section = metadata.get("section")
+    return Chunk(chunk_id, source, page, text, section if isinstance(section, str) else None)

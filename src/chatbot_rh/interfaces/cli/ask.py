@@ -4,7 +4,7 @@ import argparse
 
 from chatbot_rh.bootstrap import build_answer_question
 from chatbot_rh.config import Settings
-from chatbot_rh.domain.models import Answer
+from chatbot_rh.domain.models import Answer, Citation
 from chatbot_rh.interfaces.cli.runner import run
 
 
@@ -23,5 +23,10 @@ def _ask(settings: Settings, question: str) -> None:
 def _format(answer: Answer) -> str:
     if not answer.citations:
         return answer.text
-    sources = "\n".join(f"  - {c.source}, page {c.page}" for c in answer.citations)
-    return f"{answer.text}\n\nPassages consultés :\n{sources}"
+    sources = "\n".join(f"  {_format_citation(citation)}" for citation in answer.citations)
+    return f"{answer.text}\n\nSources :\n{sources}"
+
+
+def _format_citation(citation: Citation) -> str:
+    place = [citation.source, citation.section, f"page {citation.page}"]
+    return f"[{citation.number}] " + ", ".join(part for part in place if part)

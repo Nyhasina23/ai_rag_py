@@ -10,15 +10,27 @@ pytestmark = pytest.mark.integration
 
 def test_returns_closest_chunks_first_and_upserts_by_id(tmp_path: Path) -> None:
     store = ChromaVectorStore(tmp_path, "test")
-    chunks = [Chunk("a", "doc.pdf", 1, "leave"), Chunk("b", "doc.pdf", 2, "salary")]
+    chunks = [
+        Chunk("a", "doc.pdf", 1, "leave", section="Article 1 : Leave"),
+        Chunk("b", "doc.pdf", 2, "salary"),
+    ]
     store.upsert(chunks, [[1.0, 0.0], [0.0, 1.0]])
     store.upsert(chunks[:1], [[1.0, 0.0]])
 
     results = store.search([0.9, 0.1], top_k=5)
 
     assert [r.chunk.id for r in results] == ["a", "b"]
-    assert results[0].chunk == chunks[0]
+    assert [r.chunk for r in results] == chunks
     assert results[0].score > results[1].score
+
+
+def test_delete_source_only_removes_that_document(tmp_path: Path) -> None:
+    store = ChromaVectorStore(tmp_path, "test")
+    store.upsert([Chunk("a", "a.pdf", 1, "x"), Chunk("b", "b.pdf", 1, "y")], [[1.0], [1.0]])
+
+    store.delete_source("a.pdf")
+
+    assert [r.chunk.id for r in store.search([1.0], top_k=5)] == ["b"]
 
 
 def test_search_on_empty_index_returns_nothing(tmp_path: Path) -> None:

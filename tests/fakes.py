@@ -39,6 +39,9 @@ class InMemoryVectorStore:
         self._preset_results = list(preset_results)
         self.searches: list[tuple[list[float], int]] = []
 
+    def delete_source(self, source: str) -> None:
+        self.items = {k: v for k, v in self.items.items() if v[0].source != source}
+
     def upsert(self, chunks: Sequence[Chunk], embeddings: Sequence[Sequence[float]]) -> None:
         for chunk, embedding in zip(chunks, embeddings, strict=True):
             self.items[chunk.id] = (chunk, list(embedding))

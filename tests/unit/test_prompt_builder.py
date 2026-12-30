@@ -24,6 +24,6 @@ def test_packaged_templates_enforce_grounding_and_citations() -> None:
     prompt = builder.build("question", [RetrievedChunk(Chunk("1", "a.pdf", 1, "text"), 1.0)])
 
     assert "ONLY" in prompt.system
-    assert "Je ne sais pas" in prompt.system
-    assert "page" in prompt.system
+    assert "NO_ANSWER" in prompt.system
+    assert "[1]" in prompt.system
     assert "question" in prompt.user

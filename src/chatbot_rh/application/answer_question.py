@@ -1,10 +1,10 @@
 """Use case: answer a question from the indexed documents, with citations."""
 
 import logging
-from collections.abc import Sequence
 
 from chatbot_rh.application.prompt_builder import PromptBuilder
-from chatbot_rh.domain.models import Answer, Citation, RetrievedChunk
+from chatbot_rh.application.reply_parser import parse_reply
+from chatbot_rh.domain.models import Answer
 from chatbot_rh.domain.ports import Embedder, LLMClient, VectorStore
 
 logger = logging.getLogger(__name__)
@@ -36,11 +36,4 @@ class AnswerQuestion:
             return Answer(text=self._no_answer_text, citations=())
 
         prompt = self._prompt_builder.build(question, passages)
-        text = self._llm.complete(prompt).strip()
-        return Answer(text=text, citations=_unique_citations(passages))
-
-
-def _unique_citations(passages: Sequence[RetrievedChunk]) -> tuple[Citation, ...]:
-    """Distinct (source, page) pairs, in retrieval order."""
-    citations = (Citation(p.chunk.source, p.chunk.page) for p in passages)
-    return tuple(dict.fromkeys(citations))
+        return parse_reply(self._llm.complete(prompt), passages, self._no_answer_text)

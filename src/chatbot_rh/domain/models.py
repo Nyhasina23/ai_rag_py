@@ -5,11 +5,13 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True, slots=True)
 class Page:
-    """Text of one document page; the page number is what citations point to."""
+    """Text of one document page; the page number is what citations point to.
+    `prominent_lines` holds the indexes of the lines that look like headings."""
 
     source: str
     number: int
     text: str
+    prominent_lines: frozenset[int] = frozenset()
 
 
 @dataclass(frozen=True, slots=True)
@@ -20,6 +22,7 @@ class Chunk:
     source: str
     page: int
     text: str
+    section: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,8 +35,12 @@ class RetrievedChunk:
 
 @dataclass(frozen=True, slots=True)
 class Citation:
+    """`number` is the passage number used in the answer text, e.g. [2]."""
+
+    number: int
     source: str
     page: int
+    section: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,7 +56,10 @@ class Prompt:
 
 
 @dataclass(frozen=True, slots=True)
-class IngestionReport:
-    documents: int
+class DocumentReport:
+    """`sections` at 0 means no article was recognized: citations only give the page."""
+
+    source: str
     pages: int
     chunks: int
+    sections: int

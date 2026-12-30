@@ -28,8 +28,12 @@ class Embedder(Protocol):
 
 
 class VectorStore(Protocol):
+    def delete_source(self, source: str) -> None:
+        """Forget a document, so re-ingesting it leaves no outdated chunk behind."""
+        ...
+
     def upsert(self, chunks: Sequence[Chunk], embeddings: Sequence[Sequence[float]]) -> None:
-        """Insert or replace chunks by id, so re-ingesting a document is idempotent."""
+        """Insert or replace chunks by id."""
         ...
 
     def search(self, query_embedding: Sequence[float], top_k: int) -> list[RetrievedChunk]:

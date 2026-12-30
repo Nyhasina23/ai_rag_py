@@ -97,10 +97,11 @@ chatbot-rh/
 │   │   ├── ingest_documents.py   # use case : charger → découper → vectoriser → indexer
 │   │   ├── answer_question.py    # use case : chercher → construire le prompt → générer → citer
 │   │   ├── prompt_builder.py
+│   │   ├── reply_parser.py       # réponse brute du LLM → Answer (citations vérifiées, refus)
 │   │   └── prompts/              # gabarits .txt
 │   ├── infrastructure/
 │   │   ├── loaders/pymupdf_loader.py
-│   │   ├── chunking/fixed_size_chunker.py
+│   │   ├── chunking/             # article_chunker.py (défaut), fixed_size_chunker.py (repli)
 │   │   ├── embeddings/sentence_transformer_embedder.py
 │   │   ├── vector_stores/chroma_store.py
 │   │   └── llm/openai_compatible_client.py
@@ -122,8 +123,8 @@ garde-fous et agent → `application/` (+ ports si besoin) ; cache, sessions, re
 ## Parcours (où on en est)
 
 1. RAG minimal (terminé)
-2. **Découpage par article** (nouvelle Strategy de chunking) + citations + refus poli ← ÉTAPE EN COURS
-3. Jeu de questions-test et score de départ
+2. Découpage par article (nouvelle Strategy de chunking) + citations + refus poli (terminé)
+3. **Jeu de questions-test et score de départ** ← ÉTAPE EN COURS
 4. Recherche hybride (BM25 + vecteurs, RRF) + reranking
 5. API FastAPI, utilisateurs, droits d'accès (filtre de métadonnées), interface Streamlit
 6. Agent avec outils typés + mémoire de session

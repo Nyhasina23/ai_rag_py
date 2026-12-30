@@ -1,0 +1,62 @@
+[project]
+name = "chatbot-rh"
+version = "0.1.0"
+description = "Agentic RAG chatbot answering questions on company policy documents, with citations."
+authors = [
+    { name = "Nyhasina23", email = "nyhasina.finaritra@gmail.com" }
+]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "chromadb>=1.5.9",
+    "openai>=3.65.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pymupdf>=1.28.2",
+    "sentence-transformers>=5,<6",
+]
+
+[project.scripts]
+ingest = "chatbot_rh.interfaces.cli.ingest:main"
+ask = "chatbot_rh.interfaces.cli.ask:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+# Intel Mac on macOS 12: torch stops at 2.2.x (built against numpy 1.x) and
+# onnxruntime / bcrypt (via chromadb) and pymupdf lost Intel macOS 12 wheels
+# after 1.19 / 5.0 / 1.28; transformers 5 silently needs torch >= 2.6.
+constraint-dependencies = ["onnxruntime<1.20", "numpy<2", "bcrypt<5.1", "pymupdf<2", "transformers<5"]
+required-environments = ["sys_platform == 'darwin' and platform_machine == 'x86_64'"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "N", "SIM", "RUF", "PTH", "C4", "RET", "ARG", "T20"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/chatbot_rh/interfaces/cli/*" = ["T20"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["chatbot_rh", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-m 'not integration'"
+filterwarnings = ["ignore:builtin type swig:DeprecationWarning"]
+markers = ["integration: hits real libraries, models or files (run with -m integration)"]

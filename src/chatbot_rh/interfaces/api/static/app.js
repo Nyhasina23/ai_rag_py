@@ -1,56 +1,113 @@
-import { renderAnswer } from "./answer.js";
+import { renderAnswer, renderRefusal } from "./answer.js";
+import { deleteConversation, listConversations, saveTurn } from "./conversations.js";
 import { element } from "./dom.js";
-import { closeReader, loadLibrary, openReader } from "./reader.js";
+import { closeReader, openReader } from "./reader.js";
+import { closeDrawers, showHistory } from "./sidebar.js";
+import { chosenSources, showDocuments, showSources } from "./sources.js";
 
 const $ = (id) => document.getElementById(id);
-const thread = $("thread");
 const input = $("question");
-const welcome = $("welcome");
-const wideScreen = matchMedia("(min-width: 901px)");
 const UNREACHABLE = "Le serveur ne répond pas. Vérifiez que l’application est lancée, puis réessayez.";
 let isWaiting = false;
+let conversationId = null;
+let contactEmail = "";
 
 async function ask(question) {
-  if (isWaiting) return;
+  // Also refuses, with a message, when no document is selected.
+  if (isWaiting || (input.validity.customError && !input.reportValidity())) return;
   setWaiting(true);
-  welcome.remove();
-  document.body.classList.add("chatting");
-  $("reset").hidden = false;
-
-  const body = element("div", {}, element("p", { className: "waiting" }, element("span", {}, "Lecture des documents…")));
-  const turn = element("article", { className: "turn" }, element("h2", {}, question), body);
-  thread.append(turn);
+  conversationId ??= String(Date.now());
+  closeReader({ focus: false });
+  const { turn, card } = addTurn(question);
+  card.append(element("p", { className: "waiting" }, "Lecture des documents…"));
   turn.scrollIntoView({ block: "start" });
 
   try {
-    const answer = await requestAnswer(question);
-    const openSource = (citation, options) => {
-      markCurrent(turn, citation.number);
-      openReader(citation, options);
-    };
-    body.replaceChildren(...renderAnswer(answer, openSource));
-    if (!turn.isConnected) return;
-    // Show the evidence at once where there is room for it, without moving the focus.
-    if (!answer.citations.length) closeReader({ focus: false });
-    else if (wideScreen.matches) openSource(answer.citations[0], { focus: false });
+    const answer = await requestAnswer(question, chosenSources());
+    showAnswer(card, question, answer);
+    saveTurn(conversationId, question, answer);
+    refreshHistory();
   } catch (error) {
-    const retry = element("button", { type: "button", className: "quiet" }, "Réessayer");
+    const retry = element("button", { type: "button", className: "outline" }, "Réessayer");
     retry.onclick = () => {
       if (isWaiting) return;
       turn.remove();
       ask(question);
     };
-    body.replaceChildren(element("p", {}, error.message), retry);
+    card.classList.add("warning");
+    card.replaceChildren(element("p", {}, error.message), retry);
   } finally {
     setWaiting(false);
   }
 }
 
-async function requestAnswer(question) {
+function addTurn(question) {
+  const card = element("div", { className: "card" });
+  const avatar = element("span", { className: "avatar", ariaHidden: "true" }, "RH");
+  const reply = element("div", { className: "reply" }, avatar, card);
+  const turn = element("article", { className: "turn" }, element("h2", {}, question), reply);
+  $("turns").append(turn);
+  return { turn, card };
+}
+
+function showAnswer(card, question, answer) {
+  card.classList.toggle("warning", answer.is_refusal);
+  showSources(answer.citations, "Aucun passage cité pour cette réponse.");
+  if (answer.is_refusal) {
+    card.replaceChildren(...renderRefusal(answer, question, contactEmail));
+    return;
+  }
+  const openSource = (citation) => {
+    showSources(answer.citations);
+    openReader(citation);
+  };
+  card.replaceChildren(...renderAnswer(answer, openSource));
+}
+
+function startNew() {
+  clearThread();
+  input.focus();
+}
+
+function openConversation({ id, turns }) {
+  clearThread(id);
+  for (const { question, answer } of turns) showAnswer(addTurn(question).card, question, answer);
+  $("turns").lastElementChild?.scrollIntoView({ block: "start" });
+}
+
+function clearThread(nextId = null) {
+  closeReader({ focus: false });
+  closeDrawers();
+  conversationId = nextId;
+  $("turns").replaceChildren();
+  showSources([]);
+  refreshHistory();
+}
+
+function removeConversation(id) {
+  deleteConversation(id);
+  if (id === conversationId) startNew();
+  else refreshHistory();
+}
+
+function refreshHistory() {
+  showHistory(listConversations(), conversationId, { onOpen: openConversation, onDelete: removeConversation });
+}
+
+async function loadSettings() {
+  try {
+    const response = await fetch("/api/settings");
+    if (response.ok) contactEmail = (await response.json()).hr_contact_email;
+  } catch (error) {
+    console.warn("Settings are unavailable: no HR contact button", error);
+  }
+}
+
+async function requestAnswer(question, sources) {
   const response = await fetch("/api/questions", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
+    body: JSON.stringify({ question, sources }),
   }).catch(() => {
     throw new Error(UNREACHABLE);
   });
@@ -59,19 +116,16 @@ async function requestAnswer(question) {
   throw new Error(typeof detail === "string" ? detail : "Cette question n’a pas pu être traitée.");
 }
 
-function markCurrent(turn, number) {
-  document.querySelectorAll(".sources [aria-current]").forEach((x) => x.removeAttribute("aria-current"));
-  turn.querySelector(`.sources [data-number="${number}"]`)?.setAttribute("aria-current", "true");
-}
-
 function setWaiting(waiting) {
   isWaiting = waiting;
-  $("send").disabled = waiting;
+  // The pending answer belongs to the open conversation: do not leave it meanwhile.
+  $("history").inert = waiting;
+  for (const id of ["send", "new"]) $(id).disabled = waiting;
 }
 
 function fitInput() {
   input.style.height = "auto";
-  input.style.height = `${input.scrollHeight + 3}px`;
+  input.style.height = `${input.scrollHeight}px`;
 }
 
 $("ask").onsubmit = (event) => {
@@ -88,13 +142,12 @@ input.onkeydown = (event) => {
   event.preventDefault();
   $("ask").requestSubmit();
 };
-$("ideas").onclick = (event) => event.target.closest("button") && ask(event.target.textContent);
-$("reset").onclick = () => {
-  closeReader();
-  thread.replaceChildren(welcome);
-  document.body.classList.remove("chatting");
-  $("reset").hidden = true;
-  input.focus();
+$("ideas").onclick = (event) => {
+  const idea = event.target.closest("button");
+  if (idea) ask(idea.textContent);
 };
+$("new").onclick = startNew;
 
-loadLibrary().catch(() => ($("library-note").textContent = "Les documents n’ont pas pu être chargés."));
+refreshHistory();
+showDocuments();
+loadSettings();

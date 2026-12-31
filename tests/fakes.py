@@ -46,9 +46,12 @@ class InMemoryVectorStore:
         for chunk, embedding in zip(chunks, embeddings, strict=True):
             self.items[chunk.id] = (chunk, list(embedding))
 
-    def search(self, query_embedding: Sequence[float], top_k: int) -> list[RetrievedChunk]:
+    def search(
+        self, query_embedding: Sequence[float], top_k: int, sources: Sequence[str] = ()
+    ) -> list[RetrievedChunk]:
         self.searches.append((list(query_embedding), top_k))
-        return self._preset_results[:top_k]
+        results = [r for r in self._preset_results if not sources or r.chunk.source in sources]
+        return results[:top_k]
 
 
 class FakeLLM:

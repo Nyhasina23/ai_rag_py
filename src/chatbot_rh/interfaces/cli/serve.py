@@ -16,6 +16,8 @@ def main() -> None:
 
 
 def _serve(settings: Settings) -> None:
-    app = create_app(build_answer_question(settings), build_document_viewer(settings))
+    app = create_app(
+        build_answer_question(settings), build_document_viewer(settings), settings.hr_contact_email
+    )
     print(f"Interface prête : http://{settings.server_host}:{settings.server_port}")
     uvicorn.run(app, host=settings.server_host, port=settings.server_port, log_level="warning")

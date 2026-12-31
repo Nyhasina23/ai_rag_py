@@ -1,0 +1,53 @@
+/* Middle column: header, conversation and question box. */
+main { display: flex; flex-direction: column; min-height: 0; }
+main > header { display: flex; align-items: center; gap: 8px 16px; padding: 20px 40px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.title { flex: 1; }
+h1 { font-size: 22px; font-weight: 700; line-height: 1.3; }
+.title p { color: var(--soft); font-size: 14px; }
+.status { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #ecf7f0; color: #1d6b3e; font-size: 13px; font-weight: 500; }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2e9e5b; }
+
+.thread { flex: 1; min-height: 0; overflow-y: auto; padding: 32px 40px; }
+.turns, .turn { display: flex; flex-direction: column; gap: 24px; }
+.turn { padding-top: 24px; }
+.turns { gap: 0; }
+.turn h2 { align-self: flex-end; max-width: min(560px, 90%); padding: 14px 18px; border-radius: 16px 16px 4px 16px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 400; line-height: 1.55; overflow-wrap: anywhere; }
+.reply { display: flex; gap: 12px; max-width: 760px; }
+.avatar { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; }
+.welcome, .card { display: flex; flex-direction: column; gap: 12px; overflow-wrap: anywhere; }
+.card { padding: 18px 20px; border: 1px solid var(--line); border-radius: 4px 16px 16px 16px; background: var(--paper); }
+.card ul { padding-left: 1.3em; }
+.card.warning { border-color: #f1d9a8; background: #fffbf2; }
+.card .outline { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.waiting { color: var(--soft); animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .45; } }
+
+.ideas, .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ideas button { padding: 8px 16px; border: 1px solid var(--border); border-radius: 22px; background: var(--paper); font-size: 14px; line-height: 1.4; text-align: left; }
+.ideas button:hover { border-color: var(--accent); }
+.reference { min-height: 0; padding: 2px; border-radius: 4px; background: none; color: var(--accent); font-size: 12px; font-weight: 600; line-height: 1.4; }
+.reference:hover { color: var(--accent-dark); text-decoration: underline; }
+.chips button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 6px 10px; border-radius: 8px; background: var(--fill); color: var(--text); font-size: 13px; line-height: 1.4; text-align: left; }
+.chips button:hover { background: var(--line); }
+.chips svg { width: 14px; height: 14px; }
+.actions { display: flex; align-items: center; margin-bottom: -10px; padding-top: 8px; border-top: 1px solid #eef0f4; }
+
+.ask { display: flex; flex-direction: column; gap: 10px; padding: 16px 40px max(20px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--paper); }
+.composer { display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 16px; border: 1px solid var(--border); border-radius: 14px; }
+.composer:focus-within { border-color: var(--accent); }
+.composer textarea { flex: 1; resize: none; max-height: 180px; padding: 6px 0; border: 0; outline: 0; background: none; line-height: 1.5; }
+.composer textarea::placeholder { color: var(--soft); }
+.composer button { flex: none; display: grid; place-items: center; width: 44px; border-radius: 10px; background: var(--accent); color: #fff; }
+.composer button:hover:enabled { background: var(--accent-dark); }
+.composer svg { width: 20px; height: 20px; }
+.ask p { color: var(--soft); font-size: 12px; line-height: 1.5; text-align: center; }
+
+@media (max-width: 700px) {
+  main > header { gap: 4px; padding: 10px 8px; }
+  h1 { font-size: 18px; }
+  .title p, .status { display: none; }
+  .thread { padding: 20px 16px; }
+  .ask { padding: 12px 16px max(12px, env(safe-area-inset-bottom)); }
+  .composer textarea { font-size: 16px; }
+  .turn .avatar { display: none; }
+}

@@ -35,3 +35,13 @@ def test_delete_source_only_removes_that_document(tmp_path: Path) -> None:
 
 def test_search_on_empty_index_returns_nothing(tmp_path: Path) -> None:
     assert ChromaVectorStore(tmp_path, "empty").search([1.0, 0.0], top_k=3) == []
+
+
+def test_search_can_be_limited_to_some_documents(tmp_path: Path) -> None:
+    store = ChromaVectorStore(tmp_path, "test")
+    chunks = [Chunk(name, f"{name}.pdf", 1, name) for name in ("a", "b", "c")]
+    store.upsert(chunks, [[1.0, 0.0], [0.9, 0.1], [0.0, 1.0]])
+
+    results = store.search([1.0, 0.0], top_k=5, sources=["b.pdf", "c.pdf"])
+
+    assert [r.chunk.id for r in results] == ["b", "c"]

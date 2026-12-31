@@ -36,8 +36,10 @@ class VectorStore(Protocol):
         """Insert or replace chunks by id."""
         ...
 
-    def search(self, query_embedding: Sequence[float], top_k: int) -> list[RetrievedChunk]:
-        """Return up to `top_k` chunks, closest first."""
+    def search(
+        self, query_embedding: Sequence[float], top_k: int, sources: Sequence[str] = ()
+    ) -> list[RetrievedChunk]:
+        """Return up to `top_k` chunks, closest first. No `sources` means every document."""
         ...
 
 

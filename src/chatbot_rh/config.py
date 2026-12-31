@@ -30,6 +30,7 @@ class Settings(BaseSettings):
 
     server_host: str = "127.0.0.1"
     server_port: int = Field(default=8000, ge=1, le=65535)
+    hr_contact_email: str = ""
 
     evaluation_dir: Path = Path("evaluation")
     evaluation_delay_seconds: float = Field(default=3.0, ge=0.0)

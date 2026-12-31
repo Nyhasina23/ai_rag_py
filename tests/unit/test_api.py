@@ -31,7 +31,7 @@ def _client(llm: LLMClient) -> TestClient:
     store = InMemoryVectorStore([RetrievedChunk(chunk, 0.9)])
     retrieve = RetrievePassages(FakeEmbedder(), store, top_k=4)
     answer = AnswerQuestion(retrieve, llm, PromptBuilder("s", "$context $question"), "none")
-    return TestClient(create_app(answer, FakeViewer()))
+    return TestClient(create_app(answer, FakeViewer(), "rh@example.com"))
 
 
 def test_answer_carries_what_the_page_needs_to_show_the_source() -> None:
@@ -75,3 +75,27 @@ def test_serves_documents_pages_and_the_web_page() -> None:
     assert page.headers["X-Highlight-Top"] == "0.250"
     assert client.get("/api/documents/other.pdf/pages/1").status_code == 404
     assert "<!doctype html>" in client.get("/").text.lower()
+
+
+@pytest.mark.parametrize(
+    ("sources", "is_refusal"), [([], False), (["a.pdf"], False), (["b.pdf"], True)]
+)
+def test_searches_only_the_chosen_documents(sources: list[str], is_refusal: bool) -> None:
+    question = {"question": "How?", "sources": sources}
+
+    response = _client(FakeLLM("25 days [1].")).post("/api/questions", json=question)
+
+    assert response.json()["is_refusal"] is is_refusal
+
+
+def test_gives_the_hr_contact_to_the_page() -> None:
+    response = _client(FakeLLM("ok")).get("/api/settings")
+
+    assert response.json() == {"hr_contact_email": "rh@example.com"}
+
+
+@pytest.mark.parametrize("path", ["/", "/app.js"])
+def test_browsers_check_for_a_new_version_of_the_page(path: str) -> None:
+    response = _client(FakeLLM("ok")).get(path)
+
+    assert response.headers["Cache-Control"] == "no-cache"

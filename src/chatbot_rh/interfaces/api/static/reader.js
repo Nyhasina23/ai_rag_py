@@ -1,57 +1,35 @@
-import { documentTitle, element } from "./dom.js";
+import { citationTitle, documentTitle } from "./dom.js";
 
 const $ = (id) => document.getElementById(id);
-const MAX_SHEETS = 5;
 const pageCounts = new Map();
 let current = null;
 let opener = null;
 let requestedUrl = null;
 
-export async function loadLibrary() {
+export async function listDocuments() {
   const response = await fetch("/api/documents");
   if (!response.ok) throw new Error("documents");
   const documents = await response.json();
   for (const { name, pages } of documents) pageCounts.set(name, pages);
-
-  const shown = documents.slice(0, MAX_SHEETS);
-  $("sheets").replaceChildren(...shown.map((item, index) => sheet(item, index - (shown.length - 1) / 2)));
-  const total = documents.length;
-  $("library-note").textContent = total
-    ? `${total} document${total > 1 ? "s" : ""}. Cliquez pour feuilleter.`
-    : "Aucun document dans le dossier des sources.";
+  return documents;
 }
 
-/** `offset` is the distance from the middle: sheets fan out on both sides. */
-function sheet({ name, pages }, offset) {
-  const title = documentTitle(name);
-  const button = element(
-    "button",
-    { type: "button", className: "sheet" },
-    element("img", { src: pageUrl(name, 1, 540), alt: "" }),
-    element("span", {}, `${title}, ${pages} pages`),
-  );
-  button.style.setProperty("--tilt", `${offset * 5}deg`);
-  button.style.setProperty("--drop", `${Math.abs(offset) * 22}px`);
-  button.setAttribute("aria-label", `Feuilleter ${title}`);
-  button.onclick = () => openReader({ source: name, page: 1 });
-  return button;
-}
-
-export function openReader({ source, page, section, excerpt }, { focus = true } = {}) {
+export function openReader({ source, page, section, excerpt }) {
   if (!opener) opener = document.activeElement;
-  current = { source, page, title: section ?? documentTitle(source), cited: page, excerpt };
-  $("library").hidden = true;
+  current = { source, page, title: citationTitle({ section, source }), cited: page, excerpt };
+  $("sources").hidden = true;
   $("reader").hidden = false;
+  document.body.classList.add("reading");
   showPage(page);
-  if (focus) $("reader-title").focus();
+  $("reader-title").focus();
 }
 
 export function closeReader({ focus = true } = {}) {
   if (!current) return;
   current = null;
   $("reader").hidden = true;
-  $("library").hidden = false;
-  document.querySelectorAll(".sources [aria-current]").forEach((x) => x.removeAttribute("aria-current"));
+  $("sources").hidden = false;
+  document.body.classList.remove("reading");
   if (focus) opener?.focus?.();
   opener = null;
 }
@@ -94,7 +72,7 @@ async function showImage(url) {
   $("reader").classList.remove("loading");
 }
 
-function pageUrl(source, page, width, highlight = "") {
+export function pageUrl(source, page, width, highlight = "") {
   const parameters = new URLSearchParams({ width });
   if (highlight) parameters.set("highlight", highlight);
   return `/api/documents/${encodeURIComponent(source)}/pages/${page}?${parameters}`;

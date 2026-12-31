@@ -3,62 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chatbot RH</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b1230'/%3E%3Crect x='6' y='13' width='20' height='8' fill='%23ffe433'/%3E%3C/svg%3E">
+<title>Assistant RH</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%233b5bdb'/%3E%3Cpath d='M26 20a2 2 0 0 1-2 2H14l-4 4V12a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="chat.css">
+<link rel="stylesheet" href="panels.css">
 </head>
 <body>
-<main class="talk">
+<aside id="side" class="side" aria-label="Conversations">
+  <div class="brand">
+    <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+    <strong>Assistant RH</strong>
+  </div>
+  <button id="new" class="new" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouvelle conversation
+  </button>
+  <nav aria-labelledby="history-title">
+    <h2 id="history-title">Récents</h2>
+    <ul id="history"></ul>
+  </nav>
+  <p class="note">Historique enregistré dans ce navigateur uniquement.</p>
+</aside>
+
+<main>
   <header>
-    <strong class="brand">Chatbot <mark>RH</mark></strong>
-    <button id="reset" class="quiet" type="button" hidden>Effacer la conversation</button>
+    <button id="show-side" class="icon narrow" type="button" aria-label="Afficher les conversations">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="title">
+      <h1>Assistant RH</h1>
+      <p>Répond uniquement à partir des documents RH, avec ses sources.</p>
+    </div>
+    <p id="status" class="status" role="status" hidden></p>
+    <button id="show-sources" class="icon narrow" type="button" aria-label="Afficher les sources et les documents">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+    </button>
   </header>
 
-  <div id="thread" class="thread" aria-live="polite">
-    <section id="welcome" class="welcome">
-      <h1>Posez la question. Vérifiez la <mark>réponse</mark>.</h1>
-      <p>Le chatbot répond à partir de vos documents et surligne, sur la page d’origine, le passage qu’il a utilisé.</p>
-      <ul id="ideas" class="ideas">
-        <li><button type="button">Combien de jours de congés ai-je par an&nbsp;?</button></li>
-        <li><button type="button">Que faire si un fournisseur m’offre un cadeau&nbsp;?</button></li>
-        <li><button type="button">Quelles sanctions risque-t-on en cas de faute&nbsp;?</button></li>
-      </ul>
-    </section>
+  <div id="thread" class="thread">
+    <div class="reply">
+      <span class="avatar" aria-hidden="true">RH</span>
+      <div class="welcome">
+        <p>Bonjour ! Posez-moi vos questions sur les congés, le télétravail, les absences ou l’éthique. Je cite toujours le document d’où vient la réponse.</p>
+        <div id="ideas" class="ideas">
+          <button type="button">Le télétravail est-il autorisé le mercredi ?</button>
+          <button type="button">Je suis malade, dans quel délai dois-je envoyer mon arrêt de travail aux RH ?</button>
+          <button type="button">Que dois-je faire si un fournisseur d'Acme m'offre un cadeau de 400 dollars ?</button>
+        </div>
+      </div>
+    </div>
+    <div id="turns" class="turns" aria-live="polite"></div>
   </div>
 
   <form id="ask" class="ask">
-    <label for="question" class="hidden">Votre question</label>
-    <textarea id="question" rows="1" maxlength="500" placeholder="Votre question…" required></textarea>
-    <button id="send" type="submit">Demander</button>
-    <p>Chaque question est traitée séparément : précisez l’entreprise concernée. En cas de doute, le service RH fait foi.</p>
+    <label for="question" class="sr-only">Votre question RH</label>
+    <div class="composer">
+      <textarea id="question" rows="2" maxlength="500" placeholder="Posez votre question RH…" required></textarea>
+      <button id="send" type="submit" aria-label="Envoyer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+    <p>Chaque question est traitée séparément : précisez l’entreprise concernée. Vérifiez les points importants auprès de l’équipe RH.</p>
   </form>
 </main>
 
-<aside id="desk" class="desk" aria-label="Documents">
-  <section id="library" class="library">
-    <div id="sheets" class="sheets"></div>
-    <p id="library-note" class="note"></p>
-  </section>
-
-  <section id="reader" class="reader" aria-labelledby="reader-title" hidden>
-    <header>
-      <div>
-        <h2 id="reader-title" tabindex="-1"></h2>
-        <p id="reader-source"></p>
-      </div>
-      <button id="reader-close" class="quiet" type="button">Fermer</button>
-    </header>
-    <div id="reader-view" class="view">
-      <img id="reader-page" class="page" alt="" hidden>
-      <p id="reader-error" class="note" hidden>Cette page n’a pas pu être affichée.</p>
-    </div>
-    <nav aria-label="Pages du document">
-      <button id="previous" class="quiet" type="button">Page précédente</button>
-      <span id="position"></span>
-      <button id="next" class="quiet" type="button">Page suivante</button>
-    </nav>
-  </section>
+<aside id="sources" class="sources" aria-label="Sources et documents">
+  <h2>Sources citées</h2>
+  <p id="cards-note" class="note">Les passages utilisés pour répondre s’afficheront ici.</p>
+  <div id="cards" class="cards"></div>
+  <fieldset>
+    <legend>Rechercher dans</legend>
+    <ul id="documents"></ul>
+    <p id="documents-note" class="note" hidden></p>
+  </fieldset>
 </aside>
+
+<aside id="reader" class="reader" aria-labelledby="reader-title" hidden>
+  <header>
+    <div>
+      <h2 id="reader-title" tabindex="-1"></h2>
+      <p id="reader-source" class="note"></p>
+    </div>
+    <button id="reader-close" class="icon" type="button" aria-label="Fermer le document">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div id="reader-view" class="view">
+    <img id="reader-page" class="page" alt="" hidden>
+    <p id="reader-error" class="note" hidden>Cette page n’a pas pu être affichée.</p>
+  </div>
+  <nav aria-label="Pages du document">
+    <button id="previous" class="outline" type="button">Page précédente</button>
+    <span id="position"></span>
+    <button id="next" class="outline" type="button">Page suivante</button>
+  </nav>
+</aside>
+<div id="backdrop" class="backdrop"></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

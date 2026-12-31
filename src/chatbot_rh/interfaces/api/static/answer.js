@@ -1,51 +1,56 @@
-import { documentTitle, element } from "./dom.js";
+import { citationTitle, documentTitle, element, icon, iconButton } from "./dom.js";
 
 const INLINE = /(\*\*[^*]+\*\*|\[\d+(?:\s*,\s*\d+)*\])/;
 const BULLET = /^\s*(?:[*•-]|\d+[.)])\s+/;
 
 /** Show an answer with clickable references; `openSource` receives a citation. */
 export function renderAnswer(answer, openSource) {
-  if (answer.is_refusal) return [renderRefusal(answer.text)];
   const byNumber = new Map(answer.citations.map((citation) => [citation.number, citation]));
   const blocks = renderText(answer.text, (number) => {
     const citation = byNumber.get(number);
     if (!citation) return "";
-    const button = element("button", { type: "button", className: "reference" }, String(number));
+    const button = element("button", { type: "button", className: "reference", onclick: () => openSource(citation) }, `[${number}]`);
     button.setAttribute("aria-label", `Voir la source ${number}`);
-    button.onclick = () => openSource(citation);
     return button;
   });
-  if (!answer.citations.length) {
-    blocks.push(element("p", { className: "refusal" }, "Cette réponse ne cite aucune source : à vérifier auprès du service RH."));
-    return blocks;
+  if (answer.citations.length) blocks.push(renderChips(answer.citations, openSource));
+  else blocks.push(element("p", { className: "note" }, "Aucune source citée : à vérifier auprès de l’équipe RH."));
+  // Browsers only give access to the clipboard on localhost or over HTTPS.
+  if (navigator.clipboard) blocks.push(element("div", { className: "actions" }, copyButton(answer)));
+  return blocks;
+}
+
+/** A refusal offers to pass the question on, when a contact is configured. */
+export function renderRefusal(answer, question, contactEmail) {
+  const blocks = [element("p", {}, answer.text)];
+  if (contactEmail) {
+    const parameters = `subject=${encodeURIComponent("Question RH")}&body=${encodeURIComponent(question)}`;
+    const href = `mailto:${encodeURIComponent(contactEmail)}?${parameters}`;
+    blocks.push(element("a", { className: "outline", href }, "Contacter l’équipe RH"));
   }
-  return [...blocks, renderSources(answer.citations, openSource)];
+  return blocks;
 }
 
-function renderRefusal(text) {
-  return element(
-    "div",
-    { className: "refusal" },
-    element("p", {}, text),
-    element("p", {}, "Aucun passage des documents ne répond à cette question."),
+function renderChips(citations, openSource) {
+  const chips = citations.map((citation) =>
+    element("button", { type: "button", onclick: () => openSource(citation) }, icon("document"), citationTitle(citation)),
   );
+  return element("div", { className: "chips" }, ...chips);
 }
 
-function renderSources(citations, openSource) {
-  const items = citations.map((citation) => {
-    const title = documentTitle(citation.source);
-    const button = element(
-      "button",
-      { type: "button" },
-      element("b", {}, String(citation.number)),
-      element("span", {}, element("strong", {}, citation.section ?? title), citation.section ? element("small", {}, title) : ""),
-      element("span", { className: "where" }, `page ${citation.page}`),
-    );
-    button.dataset.number = citation.number;
-    button.onclick = () => openSource(citation);
-    return element("li", {}, button);
+function copyButton({ text, citations }) {
+  const sources = citations.map((c) => `[${c.number}] ${citationTitle(c)}, ${documentTitle(c.source)}, page ${c.page}`);
+  const button = iconButton("copy", "Copier la réponse", async () => {
+    try {
+      await navigator.clipboard.writeText([text, ...sources].join("\n"));
+      button.replaceChildren(icon("check"));
+      button.title = "Réponse copiée";
+    } catch {
+      button.title = "La copie a été refusée par le navigateur";
+    }
+    button.setAttribute("aria-label", button.title);
   });
-  return element("ul", { className: "sources" }, ...items);
+  return button;
 }
 
 /** The LLM writes light Markdown: paragraphs, lists and bold text. */

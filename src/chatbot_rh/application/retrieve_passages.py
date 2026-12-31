@@ -1,6 +1,7 @@
 """Use case: find the passages most likely to answer a question."""
 
 import logging
+from collections.abc import Sequence
 
 from chatbot_rh.domain.models import RetrievedChunk
 from chatbot_rh.domain.ports import Embedder, VectorStore
@@ -16,7 +17,8 @@ class RetrievePassages:
         self._store = store
         self._top_k = top_k
 
-    def execute(self, question: str) -> list[RetrievedChunk]:
-        passages = self._store.search(self._embedder.embed_query(question), self._top_k)
+    def execute(self, question: str, sources: Sequence[str] = ()) -> list[RetrievedChunk]:
+        """Search the given documents only, or all of them when `sources` is empty."""
+        passages = self._store.search(self._embedder.embed_query(question), self._top_k, sources)
         logger.debug("Retrieved %d passages for the question", len(passages))
         return passages

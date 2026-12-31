@@ -7,6 +7,7 @@ class QuestionRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     question: str = Field(min_length=2, max_length=500)
+    sources: list[str] = Field(default_factory=list, max_length=1000)
 
 
 class CitationResponse(BaseModel):
@@ -32,3 +33,7 @@ class DocumentResponse(BaseModel):
 
     name: str
     pages: int
+
+
+class PageSettingsResponse(BaseModel):
+    hr_contact_email: str

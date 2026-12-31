@@ -2,9 +2,10 @@
 
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Literal
 
 import chromadb
-from chromadb.api.types import Metadata, QueryResult
+from chromadb.api.types import Metadata, QueryResult, Where
 from chromadb.config import Settings as ChromaSettings
 from chromadb.errors import ChromaError
 
@@ -45,17 +46,26 @@ class ChromaVectorStore:
         except (ChromaError, ValueError) as error:
             raise VectorStoreError(f"Cannot index chunks: {error}") from error
 
-    def search(self, query_embedding: Sequence[float], top_k: int) -> list[RetrievedChunk]:
+    def search(
+        self, query_embedding: Sequence[float], top_k: int, sources: Sequence[str] = ()
+    ) -> list[RetrievedChunk]:
         queries: list[Sequence[float]] = [query_embedding]
+        where = _only_from(sources) if sources else None
         try:
             result = self._collection.query(
                 query_embeddings=queries,
                 n_results=top_k,
+                where=where,
                 include=["documents", "metadatas", "distances"],
             )
         except (ChromaError, ValueError) as error:
             raise VectorStoreError(f"Search failed: {error}") from error
         return _to_retrieved_chunks(result)
+
+
+def _only_from(sources: Sequence[str]) -> Where:
+    allowed: dict[Literal["$in", "$nin"], list[str | int | float | bool]] = {"$in": list(sources)}
+    return {"source": allowed}
 
 
 def _to_metadata(chunk: Chunk) -> Metadata:
